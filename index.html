@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shadow Boxing">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Shadow Boxing</title>
+<style>
+:root{color-scheme:dark;--bg:#101418;--card:#171e25;--card2:#202a33;--accent:#ff5a3c;--text:#f4f6f8;--muted:#9ba8b4;--line:#2b3742;--green:#76d6a3}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{font-size:17px;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.app{max-width:620px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}.brand{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--accent)}.screen{display:none}.screen.active{display:block}.eyebrow{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin:16px 0 9px}.hero{font-size:30px;line-height:1.05;font-weight:900;margin:6px 0 20px;letter-spacing:-.7px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.section-title{font-size:18px;font-weight:850;margin:0 0 12px}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{border:1px solid #3a4651;background:#202a33;color:#dce2e7;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:750;min-height:45px}.chip.on{background:rgba(255,90,60,.16);border-color:var(--accent);color:#fff}.preset-row{display:flex;gap:8px;flex-wrap:wrap}.preset{background:#29343e;border:1px solid #43515d;color:#fff;padding:11px 12px;border-radius:11px;font-size:14px;font-weight:800}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:13px;color:var(--muted);font-weight:750;margin:0 0 7px}.field select,.field input{width:100%;background:#202a33;border:1px solid #394652;color:#fff;border-radius:11px;padding:13px 10px;font-size:17px;font-weight:750;min-height:48px}.range-wrap{display:flex;align-items:center;gap:12px}.range-wrap input{padding:0;accent-color:var(--accent)}.range-value{font-size:21px;font-weight:900;color:var(--accent);min-width:20px;text-align:center}.primary,.secondary,.danger{width:100%;border:0;border-radius:15px;padding:17px 15px;font-size:18px;font-weight:900;margin-top:12px;min-height:58px}.primary{background:var(--accent);color:#fff}.secondary{background:#29343e;color:#fff;border:1px solid #43515d}.danger{background:#3a2020;color:#ffb1a3;border:1px solid #704038}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.round-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.round-label{font-size:20px;font-weight:900}.status{font-size:12px;font-weight:900;color:var(--accent);letter-spacing:1px}.timer{font-size:clamp(64px,18vw,104px);font-weight:950;letter-spacing:-4px;line-height:1.08;text-align:center;font-variant-numeric:tabular-nums;margin:18px 0 14px}.progress{display:flex;gap:6px;margin:12px 0 20px}.progress span{height:7px;flex:1;background:#303b45;border-radius:10px}.progress span.done{background:var(--accent)}.combo-label{font-size:12px;color:var(--muted);font-weight:850;letter-spacing:1.4px;margin:20px 0 10px}.combo{display:flex;flex-wrap:wrap;gap:9px;min-height:88px;align-content:flex-start}.move{background:#25313b;border:1px solid #40505e;border-radius:13px;padding:15px 13px;font-size:18px;font-weight:900}.move.next{border:2px solid var(--accent);background:rgba(255,90,60,.16);box-shadow:0 0 0 2px rgba(255,90,60,.12)}.move.def{color:#a9d8c0}.nextline{text-align:center;color:var(--muted);font-size:14px;margin:13px 0 5px;min-height:20px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#202a33;border-radius:14px;padding:14px}.stat strong{display:block;font-size:30px;font-weight:950}.stat span{font-size:12px;color:var(--muted);font-weight:750}.rest{text-align:center;padding:30px 0}.rest h2{font-size:28px;margin:8px 0}.rest .timer{margin:25px 0}.control-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control-row button{margin-top:12px}.small{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}.hidden{display:none!important}
+@media(min-width:520px){body{padding-left:24px;padding-right:24px}.hero{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><div class="brand">SHADOW / ROUND</div><div style="font-size:12px;color:var(--muted);font-weight:800">BOXING TIMER</div></div>
+ <section id="setup" class="screen active">
+  <div class="eyebrow">Тренировочный конструктор</div><h1 class="hero">Настрой свою<br>работу в тени.</h1>
+  <div class="panel" id="installHelp">
+   <div class="section-title">Установка на iPhone</div>
+   <div style="font-size:14px;line-height:1.45;color:var(--muted)">Открой приложение в Safari → «Поделиться» → «На экран Домой». После установки запускай его с иконки.</div>
+  </div>
+  <div class="panel"><div class="section-title">Удары</div><div id="strikes" class="chips"></div></div>
+  <div class="panel"><div class="section-title">Защита и движение</div><div id="defenses" class="chips"></div></div>
+  <div class="panel"><div class="section-title">Готовые наборы</div><div class="preset-row">
+   <button class="preset" data-preset="jab">День джеба</button><button class="preset" data-preset="hooks">Хуки</button><button class="preset" data-preset="defense">Защита</button>
+  </div></div>
+  <div class="panel"><div class="section-title">Параметры раундов</div><div class="settings">
+   <div class="field"><label for="rounds">Количество раундов</label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select></div>
+   <div class="field"><label for="roundLen">Раунд</label><select id="roundLen"><option value="60">1 мин</option><option value="120">2 мин</option><option value="180" selected>3 мин</option><option value="240">4 мин</option><option value="300">5 мин</option></select></div>
+   <div class="field"><label for="restLen">Перерыв</label><select id="restLen"><option value="30">30 сек</option><option value="60" selected>1 мин</option><option value="90">1:30</option><option value="120">2 мин</option></select></div>
+   <div class="field"><label for="pace">Темп</label><select id="pace"><option value="slow">Медленный</option><option value="medium" selected>Средний</option><option value="fast">Быстрый</option></select></div>
+   <div class="field"><label for="difficulty">Сложность · длина связок</label><div class="range-wrap"><input id="difficulty" type="range" min="1" max="5" value="3"><span id="difficultyVal" class="range-value">3</span></div></div>
+   <div class="field"><label for="stance">Стойка</label><select id="stance"><option value="orthodox" selected>Правша</option><option value="southpaw">Левша</option></select></div>
+  </div><div class="hint">Темп определяет паузу между комбинациями. Голос и звуковой сигнал включаются после нажатия «Начать».</div></div>
+  <button id="start" class="primary">НАЧАТЬ ТРЕНИРОВКУ</button>
+  <div id="setupError" class="hint" role="alert"></div>
+ </section>
+
+ <section id="training" class="screen">
+  <div class="panel">
+   <div class="round-head"><div id="roundLabel" class="round-label">Раунд 1 из 6</div><div id="phase" class="status">РАБОТА</div></div>
+   <div id="timer" class="timer">03:00</div><div id="progress" class="progress"></div>
+   <div class="combo-label">ТЕКУЩАЯ КОМБИНАЦИЯ</div><div id="combo" class="combo"></div>
+   <div id="nextLine" class="nextline">Далее: —</div>
+  </div>
+  <div class="stats"><div class="stat"><strong id="punchCount">0</strong><span>УДАРОВ В ТРЕНИРОВКЕ</span></div><div class="stat"><strong id="comboCount">0</strong><span>КОМБИНАЦИЙ</span></div></div>
+  <div class="control-row"><button id="pause" class="secondary">ПАУЗА</button><button id="stop" class="danger">СТОП</button></div>
+  <div class="small" id="voiceStatus">Голосовые подсказки включены, если поддерживаются Safari.</div>
+ </section>
+
+ <section id="rest" class="screen">
+  <div class="panel rest"><div class="status">ВОССТАНОВЛЕНИЕ</div><h2>Раунд завершён</h2><div id="restTimer" class="timer">01:00</div><div id="restLabel" class="small">Следующий: раунд 2</div></div>
+  <button id="skipRest" class="primary">ПРОПУСТИТЬ ОТДЫХ</button><button id="restStop" class="secondary">ЗАВЕРШИТЬ</button>
+ </section>
+
+ <section id="result" class="screen">
+  <div class="eyebrow">Тренировка завершена</div><h1 class="hero">Хорошая работа.</h1>
+  <div class="panel"><div class="stats"><div class="stat"><strong id="doneRounds">0/0</strong><span>РАУНДОВ ПРОЙДЕНО</span></div><div class="stat"><strong id="totalPunches">0</strong><span>ВСЕГО УДАРОВ</span></div><div class="stat"><strong id="duration">00:00</strong><span>ДЛИТЕЛЬНОСТЬ</span></div><div class="stat"><strong id="totalCombos">0</strong><span>КОМБИНАЦИЙ</span></div></div></div>
+  <button id="again" class="primary">ЕЩЁ РАЗ</button><button id="newSetup" class="secondary">НОВАЯ НАСТРОЙКА</button>
+ </section>
+</div>
+<script>
+(()=>{
+'use strict';
+const STRIKES=['Джеб','Двойной джеб','Кросс','Хук слева','Хук справа','Апперкот','По корпусу'];
+const DEFENSES=['Уклон','Нырок','Шаг в сторону','Блок'];
+const PRESETS={
+ jab:['Джеб','Двойной джеб','Кросс'],
+ hooks:['Джеб','Хук слева','Хук справа','По корпусу'],
+ defense:['Джеб','Кросс','Уклон','Нырок','Шаг в сторону']
+};
+const $=id=>document.getElementById(id);
+let cfg={}, engine=null, timerId=null, comboTimerId=null, wakeLock=null, audioCtx=null;
+let session={round:1,phase:'work',remaining:180,paused:false,punches:0,combos:0,completed:0,startedAt:0,elapsedBefore:0,lastCombo:null};
+const selected=new Set();
+function renderChips(){
+ $('strikes').innerHTML=''; $('defenses').innerHTML='';
+ [...STRIKES,...DEFENSES].forEach(name=>{
+  const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=name;b.dataset.name=name;
+  b.addEventListener('click',()=>{if(selected.has(name))selected.delete(name);else selected.add(name);b.classList.toggle('on',selected.has(name));save();});
+  (STRIKES.includes(name)?$('strikes'):$('defenses')).appendChild(b);
+ });
+}
+function applyPreset(key){selected.clear();PRESETS[key].forEach(x=>selected.add(x));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));save();}
+function readConfig(){return {strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,pace:$('pace').value,difficulty:+$('difficulty').value,stance:$('stance').value};}
+function save(){try{localStorage.setItem('shadowBoxingSettings',JSON.stringify(readConfig()));}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(x.defenses||[]).includes(n))selected.add(n);});['rounds','roundSeconds','restSeconds','pace','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',pace:'pace',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});}catch(e){}}
+function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
+function comboLength(level){if(level===1)return [2,2];if(level===2)return [2,3];if(level===3)return [3,4];if(level===4)return [3,5];return [4,6];}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function displayName(name,stance){if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';return name;}
+function generateCombo(config,state={}){
+ const strikes=config.strikes.slice(), defs=config.defenses.slice();
+ if(!strikes.length)throw Error('Выберите хотя бы один удар.');
+ const [min,max]=comboLength(config.difficulty), target=min+Math.floor(Math.random()*(max-min+1));
+ const available=strikes.filter(x=>x!=='По корпусу');
+ const hasDouble=strikes.includes('Двойной джеб');
+ let combo=[], strikeRun=0,lastStrike=null;
+ const normalPool=available.filter(x=>x!=='Двойной джеб');
+ const pool=normalPool.length?normalPool:(hasDouble?[]:strikes);
+ // When double jab is the only selected punch, use it as the sole entry element.
+ if(hasDouble && normalPool.length===0)combo.push('Двойной джеб');
+ else if(hasDouble && Math.random()<0.34){combo.push('Двойной джеб');strikeRun=0;}
+ let strikeSlots=Math.max(1,target);
+ while(combo.length<strikeSlots&&pool.length){
+  let choices=pool.filter(x=>!(x===lastStrike&&strikeRun>=2));
+  if(!choices.length)break;
+  // Avoid starting with body shot; body shot is only introduced after an attack.
+  if(combo.length===0)choices=choices.filter(x=>x!=='По корпусу');
+  if(!choices.length)choices=pool.filter(x=>x!=='По корпусу');
+  let pick=rand(choices);
+  // Double jab is a standalone entry; don't insert it in the middle.
+  if(pick==='Двойной джеб'&&combo.length>0){const alt=choices.filter(x=>x!=='Двойной джеб');if(alt.length)pick=rand(alt);}
+  combo.push(pick);
+  if(STRIKES.includes(pick)&&pick!=='Двойной джеб'){if(pick===lastStrike)strikeRun++;else{lastStrike=pick;strikeRun=1;}}
+  else {lastStrike=null;strikeRun=0;}
+  // If only one punch is enabled, don't produce an endless chain; one or two strikes then reset with defense.
+  if(strikes.filter(x=>x!=='Двойной джеб').length===1 && combo.length>=2)break;
+ }
+ // Body shot may follow an attack, never lead.
+ if(strikes.includes('По корпусу')&&combo.length>=1&&combo.length<max&&Math.random()<0.28)combo.push('По корпусу');
+ // Defensive punctuation after 2-3 punches when selected.
+ const punchElements=combo.filter(x=>STRIKES.includes(x)).length;
+ const defensePool=defs.filter(x=>['Уклон','Нырок','Шаг в сторону'].includes(x));
+ if(defensePool.length&&punchElements>=2&&Math.random()<0.68)combo.push(rand(defensePool));
+ // If one strike is enabled, pair it with defense when available.
+ if(strikes.length===1&&defs.length&&combo.length<2)combo.push(rand(defs));
+ if(combo.length<2&&defs.length)combo.push(rand(defs));
+ if(!combo.length&&hasDouble)combo.push('Двойной джеб');
+ // No duplicate consecutive combo.
+ if(state.lastCombo&&combo.join('|')===state.lastCombo){
+  const idx=combo.findIndex(x=>defs.some(d=>d!==x));
+  if(idx>=0)combo[idx]=rand(defs.filter(x=>x!==combo[idx]));
+  else {const idx2=combo.findIndex(x=>strikes.some(v=>v!==x&&v!=='По корпусу'&&v!=='Двойной джеб'));if(idx2>=0)combo[idx2]=rand(strikes.filter(x=>x!==combo[idx2]&&x!=='По корпусу'&&x!=='Двойной джеб'));}
+  // Degenerate case: one enabled punch and no defense. Alternate a single cue with a double cue.
+  if(combo.join('|')===state.lastCombo){
+   const onlyPunch=strikes.length===1?strikes[0]:null;
+   if(onlyPunch&&defs.length){
+    const d=defs[0];
+    if(onlyPunch==='Двойной джеб')combo=state.lastCombo.split('|').length===2?[onlyPunch,d,d]:[onlyPunch,d];
+    else combo=state.lastCombo===onlyPunch+'|'+d?[d,onlyPunch]:[onlyPunch,d];
+   }else if(onlyPunch&&!defs.length){combo=state.lastCombo===onlyPunch+'|'+onlyPunch?[onlyPunch]:[onlyPunch,onlyPunch];}
+   else {
+    const alternatives=strikes.filter(x=>x!=='По корпусу'&&x!=='Двойной джеб');
+    const ix=combo.findIndex(x=>alternatives.some(a=>a!==x));
+    if(ix>=0)combo[ix]=rand(alternatives.filter(x=>x!==combo[ix]));
+    else if(defs.length)combo.push(rand(defs));
+   }
+  }
+ }
+ // Final guards: double jab is an entry only; body shot cannot lead.
+ for(let i=1;i<combo.length;i++)if(combo[i]==='Двойной джеб')combo[i]=rand(normalPool.length?normalPool:(defs.length?defs:strikes.filter(x=>x!=='Двойной джеб')));
+ if(combo[0]==='По корпусу')combo[0]=rand(available.length?available:strikes.filter(x=>x!=='По корпусу'));
+ for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]){
+  const replacement=defs.find(x=>x!==combo[i-1])||strikes.find(x=>x!==combo[i-1]&&x!=='По корпусу'&&x!=='Двойной джеб');
+  if(replacement)combo[i]=replacement;
+ }
+ return combo;
+}
+function countPunches(combo){return combo.reduce((n,x)=>n+(x==='Двойной джеб'?2:STRIKES.includes(x)?1:0),0);}
+function validateCombo(combo,cfg,last){
+ const allowed=new Set([...cfg.strikes,...cfg.defenses]);
+ if(combo.some(x=>!allowed.has(x)))return 'выключенный элемент';
+ if(combo[0]==='По корпусу')return 'корпус первым';
+ if(last&&combo.join('|')===last)return 'повтор подряд';
+ for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]&&STRIKES.includes(combo[i]))return 'три одинаковых удара';
+ if(combo.includes('Двойной джеб')&&combo[0]!=='Двойной джеб')return 'двойной джеб не в начале';
+ return null;
+}
+function selfTest(){
+ const cases=[
+  {strikes:['Джеб'],defenses:['Уклон','Блок']},
+  {strikes:['Джеб','Двойной джеб','Кросс'],defenses:[]},
+  {strikes:['Джеб','Хук слева','По корпусу'],defenses:['Нырок','Шаг в сторону']},
+  {strikes:['Апперкот'],defenses:[]},
+  {strikes:['Джеб','Кросс','Хук справа','Апперкот'],defenses:['Уклон','Блок','Нырок']},
+  {strikes:['Двойной джеб'],defenses:['Блок']}
+ ];
+ let tested=0,invalid=0,repeat=0,rule=0;
+ for(const c of cases){const conf={...c,difficulty:3,stance:'orthodox'};let last=null;for(let i=0;i<500;i++){const combo=generateCombo(conf,{lastCombo:last});tested++;const err=validateCombo(combo,conf,last);if(err){invalid++;if(err==='повтор подряд')repeat++;else rule++;}last=combo.join('|');}}
+ return {tested,invalid,repeat,rule};
+}
+window.ShadowBoxing={generateCombo,selfTest};
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');}
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function gong(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const t=audioCtx.currentTime;[0,.22].forEach((d,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=i?660:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.24,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+.42);o.connect(g);g.connect(audioCtx.destination);o.start(t+d);o.stop(t+d+.44);});}catch(e){}}
+function speak(text,done){if(!('speechSynthesis'in window)){if(done)done();return;}speechSynthesis.cancel();const parts=Array.isArray(text)?text:[text];let i=0;function next(){if(i>=parts.length){if(done)done();return;}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang='ru-RU';u.rate=1.05;u.onend=()=>setTimeout(next,180);u.onerror=()=>{if(i>=parts.length&&done)done();};speechSynthesis.speak(u);}next();}
+function makeNext(){engine.current=generateCombo(cfg,{lastCombo:session.lastCombo});session.lastCombo=engine.current.join('|');engine.next=generateCombo(cfg,{lastCombo:session.lastCombo});}
+function renderCombo(combo){$('combo').innerHTML='';combo.forEach((name,i)=>{const d=document.createElement('div');d.className='move'+(i===0?' next':'')+(cfg.defenses.includes(name)?' def':'');d.textContent=displayName(name,cfg.stance);$('combo').appendChild(d);});$('nextLine').textContent='Далее: '+engine.next.map(x=>displayName(x,cfg.stance)).join(' · ');}
+function updateStats(){$('punchCount').textContent=session.punches;$('comboCount').textContent=session.combos;}
+function progress(){ $('progress').innerHTML='';for(let i=1;i<=cfg.rounds;i++){const s=document.createElement('span');if(i<=session.completed)s.className='done';$('progress').appendChild(s);} }
+function showRound(){session.phase='work';session.remaining=cfg.roundSeconds;$('roundLabel').textContent=`Раунд ${session.round} из ${cfg.rounds}`;$('phase').textContent='РАБОТА';progress();gong();makeNext();renderCombo(engine.current);$('timer').textContent=fmt(session.remaining);speak(['Раунд '+numberRu(session.round),...engine.current.map(x=>displayName(x,cfg.stance))]);}
+function numberRu(n){return ({1:'один',2:'два',3:'три',4:'четыре',5:'пять',6:'шесть',7:'семь',8:'восемь',9:'девять',10:'десять',11:'одиннадцать',12:'двенадцать'})[n]||String(n);}
+function creditCurrent(){if(!engine.credited){session.punches+=countPunches(engine.current);session.combos++;engine.credited=true;updateStats();}}
+function nextCombo(){creditCurrent();makeNext();engine.credited=false;renderCombo(engine.current);speak(engine.current.map(x=>displayName(x,cfg.stance)));}
+function workTick(){if(session.paused)return;session.remaining--; $('timer').textContent=fmt(session.remaining);if(session.remaining<=0){creditCurrent();session.completed++;clearInterval(comboTimerId);comboTimerId=null;gong();speak(['Время. Отдых']);if(session.round>=cfg.rounds){finish();return;}beginRest();return;}}
+function paceSeconds(){return cfg.pace==='slow'?6:cfg.pace==='fast'?2.5:4;}
+function beginRest(){clearInterval(timerId);clearInterval(comboTimerId);comboTimerId=null;session.phase='rest';session.remaining=cfg.restSeconds;$('restLabel').textContent='Следующий: раунд '+(session.round+1);$('restTimer').textContent=fmt(session.remaining);showScreen('rest');timerId=setInterval(()=>{if(session.paused)return;session.remaining--;$('restTimer').textContent=fmt(session.remaining);if(session.remaining<=0){clearInterval(timerId);session.round++;showScreen('training');showRound();timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}},1000);}
+async function requestWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+function releaseWake(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
+function start(){cfg=readConfig();if(!cfg.strikes.length){$('setupError').textContent='Выберите хотя бы один удар перед началом.';return;}save();$('setupError').textContent='';session={round:1,phase:'work',remaining:cfg.roundSeconds,paused:false,punches:0,combos:0,completed:0,startedAt:Date.now(),elapsedBefore:0,lastCombo:null};engine={current:[],next:[]};if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();requestWake();showScreen('training');showRound();engine.credited=false;updateStats();clearInterval(timerId);clearInterval(comboTimerId);timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}
+function finish(){clearInterval(timerId);clearInterval(comboTimerId);timerId=null;comboTimerId=null;session.elapsedBefore=Math.floor((Date.now()-session.startedAt)/1000);releaseWake();if('speechSynthesis'in window)speechSynthesis.cancel();$('doneRounds').textContent=session.completed+'/'+cfg.rounds;$('totalPunches').textContent=session.punches;$('totalCombos').textContent=session.combos;$('duration').textContent=fmt(session.elapsedBefore);showScreen('result');}
+function stop(){if(!session.startedAt)return;finish();}
+function togglePause(){session.paused=!session.paused;$('pause').textContent=session.paused?'ПРОДОЛЖИТЬ':'ПАУЗА';if(session.paused){clearInterval(timerId);clearInterval(comboTimerId);if('speechSynthesis'in window)speechSynthesis.pause();}else{if('speechSynthesis'in window)speechSynthesis.resume();if(session.phase==='work'){timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}else{timerId=setInterval(()=>{if(session.paused)return;session.remaining--;$('restTimer').textContent=fmt(session.remaining);if(session.remaining<=0){clearInterval(timerId);session.round++;session.paused=false;showScreen('training');showRound();timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}},1000);}}}
+function skipRest(){clearInterval(timerId);session.round++;session.paused=false;showScreen('training');showRound();timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
+$('difficulty').addEventListener('input',()=>{$('difficultyVal').textContent=$('difficulty').value;save();});
+['rounds','roundLen','restLen','pace','stance'].forEach(id=>$(id).addEventListener('change',save));
+$('start').addEventListener('click',start);$('pause').addEventListener('click',togglePause);$('stop').addEventListener('click',stop);$('skipRest').addEventListener('click',skipRest);$('restStop').addEventListener('click',stop);
+$('again').addEventListener('click',start);$('newSetup').addEventListener('click',()=>{clearInterval(timerId);clearInterval(comboTimerId);releaseWake();showScreen('setup');});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session.startedAt&&!session.paused&&'wakeLock'in navigator)requestWake();});
+renderChips();load();updateChips();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline cache unavailable', err)));
+}
+const test=selfTest();console.info('[Shadow Boxing generator self-test]',test);
+})();
+</script>
+</body></html>
