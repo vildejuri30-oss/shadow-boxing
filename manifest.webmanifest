@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Shadow Boxing",
+  "short_name": "Shadow Boxing",
+  "description": "Тренажёр теневого бокса с раундами и комбинациями",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
