@@ -73,6 +73,13 @@
    <div class="field" style="margin-top:12px"><label for="customComboName">Название комбинации</label><input id="customComboName" maxlength="32" placeholder="Например: Двойка с уклоном"></div>
    <div class="control-row"><button id="saveCustomCombo" class="primary" type="button">СОХРАНИТЬ КОМБИНАЦИЮ</button><button id="cancelEditCombo" class="secondary hidden" type="button">ОТМЕНИТЬ ИЗМЕНЕНИЯ</button></div>
    <div class="hint">Добавляй удары и защитные действия по порядку. Сохранённые связки останутся на этом устройстве.</div>
+   <div class="panel" style="margin-top:14px">
+    <div class="section-title">Перенос библиотеки</div>
+    <div class="combo-desc">Экспорт создаёт JSON-файл с твоими комбинациями. На другом устройстве выбери этот файл для импорта.</div>
+    <div class="control-row"><button id="exportCustomCombos" class="secondary" type="button">ЭКСПОРТ JSON</button><button id="importCustomCombos" class="secondary" type="button">ИМПОРТ JSON</button></div>
+    <input id="importComboFile" type="file" accept=".json,application/json" class="hidden">
+    <div id="transferStatus" class="hint" role="status"></div>
+   </div>
    <div id="customComboList"></div>
   </div>
   <div class="panel"><div class="section-title">Использование в тренировке</div><div class="combo-desc">Отметь стандартные и/или собственные связки. Затем на вкладке «Тренировка» выбери режим «Мои выбранные комбинации». Все отмеченные связки будут перемешиваться в раунде.</div></div>
@@ -170,6 +177,34 @@ function moveCustomCombo(id,delta){
  if(index<0||target<0||target>=customCombos.length)return;
  [customCombos[index],customCombos[target]]=[customCombos[target],customCombos[index]];
  saveAll();renderCustomCombos();
+}
+function exportCustomCombos(){
+ const payload={app:'shadow-boxing',formatVersion:1,exportedAt:new Date().toISOString(),combos:customCombos.map(x=>({name:x.name,parts:x.parts.slice()}))};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='shadow-boxing-combos.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $('transferStatus').textContent='Экспортировано комбинаций: '+customCombos.length;
+}
+function importCustomCombos(file){
+ if(!file)return;
+ if(file.size>256*1024){$('transferStatus').textContent='Файл слишком большой (максимум 256 КБ).';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(!data||data.app!=='shadow-boxing'||data.formatVersion!==1||!Array.isArray(data.combos))throw Error('Неверный формат файла.');
+   const allowed=new Set([...STRIKES,...DEFENSES]);
+   const valid=data.combos.filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&Array.isArray(x.parts)&&x.parts.length>=2&&x.parts.length<=8&&x.parts.every(p=>allowed.has(p)));
+   if(!valid.length)throw Error('В файле нет корректных комбинаций.');
+   if(customCombos.length+valid.length>100)throw Error('Можно хранить не более 100 собственных комбинаций.');
+   const imported=valid.map((x,i)=>({id:'custom-'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,7),name:x.name.trim().slice(0,32),parts:x.parts.slice()}));
+   customCombos.push(...imported);saveAll();renderCustomCombos();updateLibraryCount();
+   $('transferStatus').textContent='Импортировано: '+imported.length+'. Новые связки добавлены в конец списка; отметь нужные для тренировки.';
+  }catch(e){$('transferStatus').textContent='Не удалось импортировать: '+(e.message||'ошибка формата');}
+  $('importComboFile').value='';
+ };
+ reader.onerror=()=>{$('transferStatus').textContent='Не удалось прочитать файл.';$('importComboFile').value='';};
+ reader.readAsText(file);
 }
 function addBuilderElement(){if(builderCombo.length>=8)return;builderCombo.push($('comboElement').value);updateBuilderPreview();}
 function saveBuilderCombo(){
@@ -312,7 +347,7 @@ function stop(){if(!session.startedAt)return;finish();}
 function togglePause(){session.paused=!session.paused;$('pause').textContent=session.paused?'ПРОДОЛЖИТЬ':'ПАУЗА';if(session.paused){clearInterval(timerId);clearTimeout(comboTimerId);if('speechSynthesis'in window)speechSynthesis.pause();}else{if('speechSynthesis'in window)speechSynthesis.resume();if(session.phase==='work'){timerId=setInterval(workTick,1000);scheduleNextCombo();}else{timerId=setInterval(restTick,1000);}}}
 function skipRest(){clearInterval(timerId);clearTimeout(comboTimerId);session.round++;session.paused=false;showScreen('training');showRound();timerId=setInterval(workTick,1000);}
 document.querySelectorAll('.library-combo').forEach(el=>el.addEventListener('change',()=>{updateLibraryCount();saveAll();}));
-$('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);$('cancelEditCombo').addEventListener('click',resetComboEditor);
+$('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);$('cancelEditCombo').addEventListener('click',resetComboEditor);$('exportCustomCombos').addEventListener('click',exportCustomCombos);$('importCustomCombos').addEventListener('click',()=>$('importComboFile').click());$('importComboFile').addEventListener('change',e=>importCustomCombos(e.target.files&&e.target.files[0]));
 $('comboMode').addEventListener('change',saveAll);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{showScreen(b.dataset.tab);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===b.dataset.tab));}));
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
