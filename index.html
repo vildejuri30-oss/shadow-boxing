@@ -55,13 +55,26 @@
   <div class="combo-card"><div class="combo-name">Двойной джеб и кросс</div><div class="combo-code">1–1–2</div><div class="combo-desc">Два джеба → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="1"> Использовать в тренировке</label></div>
   <div class="combo-card"><div class="combo-name">Тройка</div><div class="combo-code">1–2–3</div><div class="combo-desc">Джеб → кросс → передний хук</div><label class="combo-select"><input type="checkbox" class="library-combo" value="2"> Использовать в тренировке</label></div>
   <div class="level-title">СРЕДНИЙ УРОВЕНЬ</div>
-  <div class="combo-card"><div class="combo-name">Прямые и хук</div><div class="combo-code">1–2–3–2</div><div class="combo-desc">Джеб → кросс → хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="0"> Использовать в тренировке</label></div>
-  <div class="combo-card"><div class="combo-name">Хук — кросс</div><div class="combo-code">2–3–2</div><div class="combo-desc">Кросс → передний хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="1"> Использовать в тренировке</label></div>
-  <div class="combo-card"><div class="combo-name">Голова — корпус</div><div class="combo-code">1–2–3 (корпус)</div><div class="combo-desc">Прямые → хук по корпусу</div><label class="combo-select"><input type="checkbox" class="library-combo" value="2"> Использовать в тренировке</label></div>
+  <div class="combo-card"><div class="combo-name">Прямые и хук</div><div class="combo-code">1–2–3–2</div><div class="combo-desc">Джеб → кросс → хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="3"> Использовать в тренировке</label></div>
+  <div class="combo-card"><div class="combo-name">Хук — кросс</div><div class="combo-code">2–3–2</div><div class="combo-desc">Кросс → передний хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="4"> Использовать в тренировке</label></div>
+  <div class="combo-card"><div class="combo-name">Голова — корпус</div><div class="combo-code">1–2–3 (корпус)</div><div class="combo-desc">Прямые → хук по корпусу</div><label class="combo-select"><input type="checkbox" class="library-combo" value="5"> Использовать в тренировке</label></div>
   <div class="level-title">ПРОДВИНУТЫЙ УРОВЕНЬ</div>
-  <div class="combo-card"><div class="combo-name">Апперкот и хук</div><div class="combo-code">1–2–5–3–2</div><div class="combo-desc">Прямые → апперкот → хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="0"> Использовать в тренировке</label></div>
-  <div class="combo-card"><div class="combo-name">Смена уровня</div><div class="combo-code">1–2–3 (голова)–3 (корпус)</div><div class="combo-desc">Перевод атаки с головы на корпус</div><label class="combo-select"><input type="checkbox" class="library-combo" value="1"> Использовать в тренировке</label></div>
+  <div class="combo-card"><div class="combo-name">Апперкот и хук</div><div class="combo-code">1–2–5–3–2</div><div class="combo-desc">Прямые → апперкот → хук → кросс</div><label class="combo-select"><input type="checkbox" class="library-combo" value="6"> Использовать в тренировке</label></div>
+  <div class="combo-card"><div class="combo-name">Смена уровня</div><div class="combo-code">1–2–3 (голова)–3 (корпус)</div><div class="combo-desc">Перевод атаки с головы на корпус</div><label class="combo-select"><input type="checkbox" class="library-combo" value="7"> Использовать в тренировке</label></div>
   <div class="hint" id="libraryCount">Выбрано комбинаций: 0</div>
+  <div class="panel" id="customBuilder">
+   <div class="section-title">Конструктор своих комбинаций</div>
+   <div class="field"><label for="comboElement">Добавить элемент</label><select id="comboElement">
+    <option value="Джеб">Джеб</option><option value="Двойной джеб">Двойной джеб</option><option value="Кросс">Кросс</option><option value="Хук слева">Передний хук</option><option value="Хук справа">Задний хук</option><option value="Апперкот">Апперкот</option><option value="По корпусу">Удар по корпусу</option><option value="Уклон">Уклон</option><option value="Нырок">Нырок</option><option value="Шаг в сторону">Шаг в сторону</option><option value="Diamond Step">Diamond Step</option><option value="Блок">Блок</option>
+   </select></div>
+   <div id="builderPreview" class="combo-code">Пока пусто</div>
+   <div class="control-row"><button id="addComboElement" class="secondary" type="button">ДОБАВИТЬ</button><button id="undoComboElement" class="secondary" type="button">ОТМЕНИТЬ</button></div>
+   <button id="clearComboBuilder" class="secondary" type="button">ОЧИСТИТЬ</button>
+   <div class="field" style="margin-top:12px"><label for="customComboName">Название комбинации</label><input id="customComboName" maxlength="32" placeholder="Например: Двойка с уклоном"></div>
+   <button id="saveCustomCombo" class="primary" type="button">СОХРАНИТЬ КОМБИНАЦИЮ</button>
+   <div class="hint">Добавляй удары и защитные действия по порядку. Сохранённые связки останутся на этом устройстве.</div>
+   <div id="customComboList"></div>
+  </div>
   <div class="panel"><div class="section-title">Следующий этап</div><div class="combo-desc">Позже добавим выбор комбинаций для раундов, собственный редактор связок и команды передвижения между ударами. Отметь нужные связки здесь, затем выбери «Мои выбранные комбинации» в настройках тренировки.</div></div>
   <button class="primary" type="button" data-tab="setup">НАЗАД К ТРЕНИРОВКЕ</button>
  </section>
@@ -104,6 +117,7 @@ let cfg={}, engine=null, timerId=null, comboTimerId=null, wakeLock=null, audioCt
 let session={round:1,phase:'work',remaining:180,paused:false,punches:0,combos:0,completed:0,startedAt:0,elapsedBefore:0,lastCombo:null};
 const selected=new Set();
 const COMBO_LIBRARY=[["Джеб","Кросс"],["Джеб","Джеб","Кросс"],["Джеб","Кросс","Хук слева"],["Джеб","Кросс","Хук слева","Кросс"],["Кросс","Хук слева","Кросс"],["Джеб","Кросс","По корпусу"],["Джеб","Кросс","Апперкот","Хук слева","Кросс"],["Джеб","Кросс","Хук слева","По корпусу"]];
+let customCombos=[],builderCombo=[];
 function renderChips(){
  $('strikes').innerHTML=''; $('defenses').innerHTML='';
  [...STRIKES,...DEFENSES].forEach(name=>{
@@ -113,16 +127,42 @@ function renderChips(){
  });
 }
 function applyPreset(key){selected.clear();PRESETS[key].forEach(x=>selected.add(x));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));save();}
-function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,pace:$('pace').value,difficulty:+$('difficulty').value,stance:$('stance').value,voiceGap:$('voiceGap').value};}
+function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,pace:$('pace').value,difficulty:+$('difficulty').value,stance:$('stance').value,voiceGap:$('voiceGap').value};}
 function save(){try{localStorage.setItem('shadowBoxingSettings',JSON.stringify(readConfig()));}catch(e){}}
-function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});updateLibraryCount();['rounds','roundSeconds','restSeconds','pace','difficulty','stance','voiceGap'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',pace:'pace',difficulty:'difficulty',stance:'stance',voiceGap:'voiceGap'})[k]);if(x[k]!=null)el.value=x[k];});}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length):[];document.querySelectorAll('.custom-combo-check').forEach(el=>{el.checked=(x.selectedCustomCombos||[]).includes(el.value);});renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','pace','difficulty','stance','voiceGap'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',pace:'pace',difficulty:'difficulty',stance:'stance',voiceGap:'voiceGap'})[k]);if(x[k]!=null)el.value=x[k];});}catch(e){}}
 function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
-function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;}
+function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;}
+function saveAll(){try{const data=readConfig();data.customCombos=customCombos;localStorage.setItem('shadowBoxingSettings',JSON.stringify(data));}catch(e){}}
+function updateBuilderPreview(){ $('builderPreview').textContent=builderCombo.length?builderCombo.map((x,i)=>(i+1)+'. '+displayName(x,$('stance').value)).join('  →  '):'Пока пусто';}
+function renderCustomCombos(){
+ const root=$('customComboList');if(!root)return;root.innerHTML='';
+ if(!customCombos.length){const p=document.createElement('div');p.className='hint';p.textContent='Своих комбинаций пока нет.';root.appendChild(p);return;}
+ const title=document.createElement('div');title.className='level-title';title.textContent='МОИ КОМБИНАЦИИ';root.appendChild(title);
+ customCombos.forEach(item=>{
+  const card=document.createElement('div');card.className='combo-card';
+  const name=document.createElement('div');name.className='combo-name';name.textContent=item.name;
+  const code=document.createElement('div');code.className='combo-code';code.textContent=item.parts.map(x=>displayName(x,$('stance').value)).join(' → ');
+  const label=document.createElement('label');label.className='combo-select';
+  const check=document.createElement('input');check.type='checkbox';check.className='custom-combo-check';check.value=item.id;check.checked=(readConfig().selectedCustomCombos||[]).includes(item.id);
+  check.addEventListener('change',()=>{updateLibraryCount();saveAll();});
+  label.append(check,document.createTextNode(' Использовать в тренировке'));
+  const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='УДАЛИТЬ';del.addEventListener('click',()=>{customCombos=customCombos.filter(x=>x.id!==item.id);saveAll();renderCustomCombos();updateLibraryCount();});
+  card.append(name,code,label,del);root.appendChild(card);
+ });
+}
+function addBuilderElement(){if(builderCombo.length>=8)return;builderCombo.push($('comboElement').value);updateBuilderPreview();}
+function saveBuilderCombo(){
+ if(builderCombo.length<2){$('setupError').textContent='Для комбинации добавьте минимум два элемента.';return;}
+ const name=$('customComboName').value.trim()||'Моя комбинация '+(customCombos.length+1);
+ customCombos.push({id:'custom-'+Date.now(),name,parts:builderCombo.slice()});
+ builderCombo=[];$('customComboName').value='';$('setupError').textContent='';
+ saveAll();updateBuilderPreview();renderCustomCombos();updateLibraryCount();
+}
 function comboLength(level){if(level===1)return [2,2];if(level===2)return [2,3];if(level===3)return [3,4];if(level===4)return [3,5];return [4,6];}
 function rand(a){return a[Math.floor(Math.random()*a.length)];}
 function displayName(name,stance){if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';return name;}
 function generateCombo(config,state={}){
- if(config.comboMode==='library'){const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean);if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');let choices=pool.filter(c=>c.join('|')!==state.lastCombo);return (choices.length?rand(choices):rand(pool)).slice();}
+ if(config.comboMode==='library'){const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean).concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');let choices=pool.filter(c=>c.join('|')!==state.lastCombo);return (choices.length?rand(choices):rand(pool)).slice();}
  const strikes=config.strikes.slice(), defs=config.defenses.slice();
  if(!strikes.length)throw Error('Выберите хотя бы один удар.');
  const [min,max]=comboLength(config.difficulty), target=min+Math.floor(Math.random()*(max-min+1));
@@ -244,13 +284,14 @@ function beginRest(){clearInterval(timerId);clearTimeout(comboTimerId);comboTime
 function restTick(){if(session.paused)return;session.remaining--;$('restTimer').textContent=fmt(session.remaining);if(session.remaining===10)cue('restWarning');if(session.remaining<=5&&session.remaining>0)cue('countdown');if(session.remaining<=0){clearInterval(timerId);session.round++;showScreen('training');showRound();timerId=setInterval(workTick,1000);scheduleNextCombo();}}
 async function requestWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function releaseWake(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
-function start(){cfg=readConfig();if(cfg.comboMode==='library'&&!cfg.selectedCombos.length){$('setupError').textContent='Откройте вкладку «Комбинации» и отметьте хотя бы одну связку.';return;}if(cfg.comboMode!=='library'&&!cfg.strikes.length){$('setupError').textContent='Выберите хотя бы один удар перед началом.';return;}clearInterval(timerId);clearTimeout(comboTimerId);save();$('setupError').textContent='';session={round:1,phase:'work',remaining:cfg.roundSeconds,paused:false,punches:0,combos:0,completed:0,startedAt:Date.now(),elapsedBefore:0,lastCombo:null};engine={current:[],next:[]};if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();requestWake();showScreen('training');showRound();engine.credited=false;updateStats();timerId=setInterval(workTick,1000);}
+function start(){cfg=readConfig();if(cfg.comboMode==='library'&&!cfg.selectedCombos.length&&!cfg.selectedCustomCombos.length){$('setupError').textContent='Откройте вкладку «Комбинации» и отметьте хотя бы одну связку.';return;}if(cfg.comboMode!=='library'&&!cfg.strikes.length){$('setupError').textContent='Выберите хотя бы один удар перед началом.';return;}clearInterval(timerId);clearTimeout(comboTimerId);save();$('setupError').textContent='';session={round:1,phase:'work',remaining:cfg.roundSeconds,paused:false,punches:0,combos:0,completed:0,startedAt:Date.now(),elapsedBefore:0,lastCombo:null};engine={current:[],next:[]};if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();requestWake();showScreen('training');showRound();engine.credited=false;updateStats();timerId=setInterval(workTick,1000);}
 function finish(){clearInterval(timerId);clearTimeout(comboTimerId);timerId=null;comboTimerId=null;session.elapsedBefore=Math.floor((Date.now()-session.startedAt)/1000);releaseWake();if('speechSynthesis'in window)speechSynthesis.cancel();$('doneRounds').textContent=session.completed+'/'+cfg.rounds;$('totalPunches').textContent=session.punches;$('totalCombos').textContent=session.combos;$('duration').textContent=fmt(session.elapsedBefore);showScreen('result');cue('finish');}
 function stop(){if(!session.startedAt)return;finish();}
 function togglePause(){session.paused=!session.paused;$('pause').textContent=session.paused?'ПРОДОЛЖИТЬ':'ПАУЗА';if(session.paused){clearInterval(timerId);clearTimeout(comboTimerId);if('speechSynthesis'in window)speechSynthesis.pause();}else{if('speechSynthesis'in window)speechSynthesis.resume();if(session.phase==='work'){timerId=setInterval(workTick,1000);scheduleNextCombo();}else{timerId=setInterval(restTick,1000);}}}
 function skipRest(){clearInterval(timerId);clearTimeout(comboTimerId);session.round++;session.paused=false;showScreen('training');showRound();timerId=setInterval(workTick,1000);}
-document.querySelectorAll('.library-combo').forEach(el=>el.addEventListener('change',()=>{updateLibraryCount();save();}));
-$('comboMode').addEventListener('change',save);
+document.querySelectorAll('.library-combo').forEach(el=>el.addEventListener('change',()=>{updateLibraryCount();saveAll();}));
+$('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);
+$('comboMode').addEventListener('change',saveAll);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{showScreen(b.dataset.tab);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===b.dataset.tab));}));
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
 $('difficulty').addEventListener('input',()=>{$('difficultyVal').textContent=$('difficulty').value;save();});
@@ -258,7 +299,7 @@ $('difficulty').addEventListener('input',()=>{$('difficultyVal').textContent=$('
 $('start').addEventListener('click',start);$('pause').addEventListener('click',togglePause);$('stop').addEventListener('click',stop);$('skipRest').addEventListener('click',skipRest);$('restStop').addEventListener('click',stop);
 $('again').addEventListener('click',start);$('newSetup').addEventListener('click',()=>{clearInterval(timerId);clearTimeout(comboTimerId);releaseWake();showScreen('setup');});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session.startedAt&&!session.paused&&'wakeLock'in navigator)requestWake();});
-renderChips();load();updateChips();
+renderChips();load();updateChips();updateBuilderPreview();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline cache unavailable', err)));
 }
