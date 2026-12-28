@@ -36,7 +36,7 @@
    <div class="field"><label for="rounds">Количество раундов</label><select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select></div>
    <div class="field"><label for="roundLen">Раунд</label><select id="roundLen"><option value="60">1 мин</option><option value="120">2 мин</option><option value="180" selected>3 мин</option><option value="240">4 мин</option><option value="300">5 мин</option></select></div>
    <div class="field"><label for="restLen">Перерыв</label><select id="restLen"><option value="30">30 сек</option><option value="60" selected>1 мин</option><option value="90">1:30</option><option value="120">2 мин</option></select></div>
-   <div class="field"><label for="pace">Темп</label><select id="pace"><option value="slow">Медленный</option><option value="medium" selected>Средний</option><option value="fast">Быстрый</option></select></div>
+   <div class="field"><label for="pace">Темп</label><select id="pace"><option value="normal" selected>Обычный · 3 сек</option><option value="fast">Быстрый · 2 сек</option></select></div>
    <div class="field"><label for="difficulty">Сложность · длина связок</label><div class="range-wrap"><input id="difficulty" type="range" min="1" max="5" value="3"><span id="difficultyVal" class="range-value">3</span></div></div>
    <div class="field"><label for="stance">Стойка</label><select id="stance"><option value="orthodox" selected>Правша</option><option value="southpaw">Левша</option></select></div>
   </div><div class="hint">Темп определяет паузу между комбинациями. Голос и звуковой сигнал включаются после нажатия «Начать».</div></div>
@@ -229,7 +229,7 @@ function numberRu(n){return ({1:'один',2:'два',3:'три',4:'четыре
 function creditCurrent(){if(!engine.credited){session.punches+=countPunches(engine.current);session.combos++;engine.credited=true;updateStats();}}
 function nextCombo(){creditCurrent();makeNext();engine.credited=false;renderCombo(engine.current);speak(engine.current);}
 function workTick(){if(session.paused)return;session.remaining--; $('timer').textContent=fmt(session.remaining);if(session.remaining<=0){creditCurrent();session.completed++;clearInterval(comboTimerId);comboTimerId=null;gong();speak(['Время. Отдых']);if(session.round>=cfg.rounds){finish();return;}beginRest();return;}}
-function paceSeconds(){return cfg.pace==='slow'?6:cfg.pace==='fast'?2.5:4;}
+function paceSeconds(){return cfg.pace==='fast'?2:3;}
 function beginRest(){clearInterval(timerId);clearInterval(comboTimerId);comboTimerId=null;session.phase='rest';session.remaining=cfg.restSeconds;$('restLabel').textContent='Следующий: раунд '+(session.round+1);$('restTimer').textContent=fmt(session.remaining);showScreen('rest');timerId=setInterval(()=>{if(session.paused)return;session.remaining--;$('restTimer').textContent=fmt(session.remaining);if(session.remaining<=0){clearInterval(timerId);session.round++;showScreen('training');showRound();timerId=setInterval(workTick,1000);comboTimerId=setInterval(nextCombo,paceSeconds()*1000);}},1000);}
 async function requestWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function releaseWake(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
