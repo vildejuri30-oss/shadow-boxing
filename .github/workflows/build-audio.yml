@@ -1,5 +1,9 @@
 name: Build boxing audio
 on:
+  push:
+    paths:
+      - ".github/workflows/build-audio.yml"
+      - "scripts/generate-audio.sh"
   workflow_dispatch:
 permissions:
   contents: write
