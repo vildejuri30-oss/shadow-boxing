@@ -28,7 +28,8 @@
     "round-12.mp3": "Раунд двенадцать",
     "otdyh.mp3": "Время. Отдых",
     "gong.mp3": "Звук боксёрского гонга",
-    "finish.mp3": "Тренировка окончена"
+    "finish.mp3": "Тренировка окончена",
+    "diamond-step.mp3": "Diamond Step"
   },
   "notes": "Audio files are intentionally not included yet. Generate with a natural Russian neural TTS voice, listen to and approve 3-4 samples before producing the full set. Keep filenames exactly as listed."
 }
