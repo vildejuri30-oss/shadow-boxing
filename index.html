@@ -117,7 +117,7 @@ let cfg={}, engine=null, timerId=null, comboTimerId=null, wakeLock=null, audioCt
 let session={round:1,phase:'work',remaining:180,paused:false,punches:0,combos:0,completed:0,startedAt:0,elapsedBefore:0,lastCombo:null};
 const selected=new Set();
 const COMBO_LIBRARY=[["Джеб","Кросс"],["Джеб","Джеб","Кросс"],["Джеб","Кросс","Хук слева"],["Джеб","Кросс","Хук слева","Кросс"],["Кросс","Хук слева","Кросс"],["Джеб","Кросс","По корпусу"],["Джеб","Кросс","Апперкот","Хук слева","Кросс"],["Джеб","Кросс","Хук слева","По корпусу"]];
-let customCombos=[],builderCombo=[];
+let customCombos=[],builderCombo=[],savedCustomSelection=[];
 function renderChips(){
  $('strikes').innerHTML=''; $('defenses').innerHTML='';
  [...STRIKES,...DEFENSES].forEach(name=>{
@@ -128,8 +128,8 @@ function renderChips(){
 }
 function applyPreset(key){selected.clear();PRESETS[key].forEach(x=>selected.add(x));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));save();}
 function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,pace:$('pace').value,difficulty:+$('difficulty').value,stance:$('stance').value,voiceGap:$('voiceGap').value};}
-function save(){try{localStorage.setItem('shadowBoxingSettings',JSON.stringify(readConfig()));}catch(e){}}
-function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length):[];document.querySelectorAll('.custom-combo-check').forEach(el=>{el.checked=(x.selectedCustomCombos||[]).includes(el.value);});renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','pace','difficulty','stance','voiceGap'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',pace:'pace',difficulty:'difficulty',stance:'stance',voiceGap:'voiceGap'})[k]);if(x[k]!=null)el.value=x[k];});}catch(e){}}
+function save(){saveAll();}
+function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','pace','difficulty','stance','voiceGap'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',pace:'pace',difficulty:'difficulty',stance:'stance',voiceGap:'voiceGap'})[k]);if(x[k]!=null)el.value=x[k];});}catch(e){}}
 function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
 function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;}
 function saveAll(){try{const data=readConfig();data.customCombos=customCombos;localStorage.setItem('shadowBoxingSettings',JSON.stringify(data));}catch(e){}}
@@ -143,10 +143,10 @@ function renderCustomCombos(){
   const name=document.createElement('div');name.className='combo-name';name.textContent=item.name;
   const code=document.createElement('div');code.className='combo-code';code.textContent=item.parts.map(x=>displayName(x,$('stance').value)).join(' → ');
   const label=document.createElement('label');label.className='combo-select';
-  const check=document.createElement('input');check.type='checkbox';check.className='custom-combo-check';check.value=item.id;check.checked=(readConfig().selectedCustomCombos||[]).includes(item.id);
-  check.addEventListener('change',()=>{updateLibraryCount();saveAll();});
+  const check=document.createElement('input');check.type='checkbox';check.className='custom-combo-check';check.value=item.id;check.checked=savedCustomSelection.includes(item.id);
+  check.addEventListener('change',()=>{savedCustomSelection=[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value);updateLibraryCount();saveAll();});
   label.append(check,document.createTextNode(' Использовать в тренировке'));
-  const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='УДАЛИТЬ';del.addEventListener('click',()=>{customCombos=customCombos.filter(x=>x.id!==item.id);saveAll();renderCustomCombos();updateLibraryCount();});
+  const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='УДАЛИТЬ';del.addEventListener('click',()=>{customCombos=customCombos.filter(x=>x.id!==item.id);savedCustomSelection=savedCustomSelection.filter(x=>x!==item.id);saveAll();renderCustomCombos();updateLibraryCount();});
   card.append(name,code,label,del);root.appendChild(card);
  });
 }
