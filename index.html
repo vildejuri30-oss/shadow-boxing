@@ -63,7 +63,7 @@
   <div class="combo-card"><div class="combo-name">Смена уровня</div><div class="combo-code">1–2–3 (голова)–3 (корпус)</div><div class="combo-desc">Перевод атаки с головы на корпус</div><label class="combo-select"><input type="checkbox" class="library-combo" value="7"> Использовать в тренировке</label></div>
   <div class="hint" id="libraryCount">Выбрано комбинаций: 0</div>
   <div class="panel" id="customBuilder">
-   <div class="section-title">Конструктор своих комбинаций</div>
+   <div class="section-title" id="builderTitle">Конструктор своих комбинаций</div>
    <div class="field"><label for="comboElement">Добавить элемент</label><select id="comboElement">
     <option value="Джеб">Джеб</option><option value="Двойной джеб">Двойной джеб</option><option value="Кросс">Кросс</option><option value="Хук слева">Передний хук</option><option value="Хук справа">Задний хук</option><option value="Апперкот">Апперкот</option><option value="По корпусу">Удар по корпусу</option><option value="Уклон">Уклон</option><option value="Нырок">Нырок</option><option value="Шаг в сторону">Шаг в сторону</option><option value="Diamond Step">Diamond Step</option><option value="Блок">Блок</option>
    </select></div>
@@ -71,7 +71,7 @@
    <div class="control-row"><button id="addComboElement" class="secondary" type="button">ДОБАВИТЬ</button><button id="undoComboElement" class="secondary" type="button">ОТМЕНИТЬ</button></div>
    <button id="clearComboBuilder" class="secondary" type="button">ОЧИСТИТЬ</button>
    <div class="field" style="margin-top:12px"><label for="customComboName">Название комбинации</label><input id="customComboName" maxlength="32" placeholder="Например: Двойка с уклоном"></div>
-   <button id="saveCustomCombo" class="primary" type="button">СОХРАНИТЬ КОМБИНАЦИЮ</button>
+   <div class="control-row"><button id="saveCustomCombo" class="primary" type="button">СОХРАНИТЬ КОМБИНАЦИЮ</button><button id="cancelEditCombo" class="secondary hidden" type="button">ОТМЕНИТЬ ИЗМЕНЕНИЯ</button></div>
    <div class="hint">Добавляй удары и защитные действия по порядку. Сохранённые связки останутся на этом устройстве.</div>
    <div id="customComboList"></div>
   </div>
@@ -117,7 +117,7 @@ let cfg={}, engine=null, timerId=null, comboTimerId=null, wakeLock=null, audioCt
 let session={round:1,phase:'work',remaining:180,paused:false,punches:0,combos:0,completed:0,startedAt:0,elapsedBefore:0,lastCombo:null};
 const selected=new Set();
 const COMBO_LIBRARY=[["Джеб","Кросс"],["Джеб","Джеб","Кросс"],["Джеб","Кросс","Хук слева"],["Джеб","Кросс","Хук слева","Кросс"],["Кросс","Хук слева","Кросс"],["Джеб","Кросс","По корпусу"],["Джеб","Кросс","Апперкот","Хук слева","Кросс"],["Джеб","Кросс","Хук слева","По корпусу"]];
-let customCombos=[],builderCombo=[],savedCustomSelection=[];
+let customCombos=[],builderCombo=[],savedCustomSelection=[],editingCustomId=null;
 function renderChips(){
  $('strikes').innerHTML=''; $('defenses').innerHTML='';
  [...STRIKES,...DEFENSES].forEach(name=>{
@@ -146,17 +146,39 @@ function renderCustomCombos(){
   const check=document.createElement('input');check.type='checkbox';check.className='custom-combo-check';check.value=item.id;check.checked=savedCustomSelection.includes(item.id);
   check.addEventListener('change',()=>{savedCustomSelection=[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value);updateLibraryCount();saveAll();});
   label.append(check,document.createTextNode(' Использовать в тренировке'));
-  const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='УДАЛИТЬ';del.addEventListener('click',()=>{customCombos=customCombos.filter(x=>x.id!==item.id);savedCustomSelection=savedCustomSelection.filter(x=>x!==item.id);saveAll();renderCustomCombos();updateLibraryCount();});
-  card.append(name,code,label,del);root.appendChild(card);
+  const actions=document.createElement('div');actions.className='control-row';
+  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='РЕДАКТИРОВАТЬ';edit.addEventListener('click',()=>beginEditCombo(item.id));
+  const up=document.createElement('button');up.type='button';up.className='secondary';up.textContent='↑ ВЫШЕ';up.disabled=customCombos[0]?.id===item.id;up.addEventListener('click',()=>moveCustomCombo(item.id,-1));
+  const down=document.createElement('button');down.type='button';down.className='secondary';down.textContent='↓ НИЖЕ';down.disabled=customCombos[customCombos.length-1]?.id===item.id;down.addEventListener('click',()=>moveCustomCombo(item.id,1));
+  const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='УДАЛИТЬ';del.addEventListener('click',()=>{customCombos=customCombos.filter(x=>x.id!==item.id);savedCustomSelection=savedCustomSelection.filter(x=>x!==item.id);if(editingCustomId===item.id)resetComboEditor();saveAll();renderCustomCombos();updateLibraryCount();});
+  actions.append(edit,up,down,del);card.append(name,code,label,actions);root.appendChild(card);
  });
+}
+function beginEditCombo(id){
+ const item=customCombos.find(x=>x.id===id);if(!item)return;
+ editingCustomId=id;builderCombo=item.parts.slice();$('customComboName').value=item.name;
+ $('builderTitle').textContent='Редактирование комбинации';$('saveCustomCombo').textContent='СОХРАНИТЬ ИЗМЕНЕНИЯ';$('cancelEditCombo').classList.remove('hidden');
+ updateBuilderPreview();$('customBuilder').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetComboEditor(){
+ editingCustomId=null;builderCombo=[];$('customComboName').value='';
+ $('builderTitle').textContent='Конструктор своих комбинаций';$('saveCustomCombo').textContent='СОХРАНИТЬ КОМБИНАЦИЮ';$('cancelEditCombo').classList.add('hidden');
+ updateBuilderPreview();
+}
+function moveCustomCombo(id,delta){
+ const index=customCombos.findIndex(x=>x.id===id),target=index+delta;
+ if(index<0||target<0||target>=customCombos.length)return;
+ [customCombos[index],customCombos[target]]=[customCombos[target],customCombos[index]];
+ saveAll();renderCustomCombos();
 }
 function addBuilderElement(){if(builderCombo.length>=8)return;builderCombo.push($('comboElement').value);updateBuilderPreview();}
 function saveBuilderCombo(){
  if(builderCombo.length<2){$('setupError').textContent='Для комбинации добавьте минимум два элемента.';return;}
  const name=$('customComboName').value.trim()||'Моя комбинация '+(customCombos.length+1);
- customCombos.push({id:'custom-'+Date.now(),name,parts:builderCombo.slice()});
- builderCombo=[];$('customComboName').value='';$('setupError').textContent='';
- saveAll();updateBuilderPreview();renderCustomCombos();updateLibraryCount();
+ if(editingCustomId){const item=customCombos.find(x=>x.id===editingCustomId);if(item){item.name=name;item.parts=builderCombo.slice();}}
+ else customCombos.push({id:'custom-'+Date.now(),name,parts:builderCombo.slice()});
+ resetComboEditor();$('setupError').textContent='';
+ saveAll();renderCustomCombos();updateLibraryCount();
 }
 function comboLength(level){if(level===1)return [2,2];if(level===2)return [2,3];if(level===3)return [3,4];if(level===4)return [3,5];return [4,6];}
 function rand(a){return a[Math.floor(Math.random()*a.length)];}
@@ -290,7 +312,7 @@ function stop(){if(!session.startedAt)return;finish();}
 function togglePause(){session.paused=!session.paused;$('pause').textContent=session.paused?'ПРОДОЛЖИТЬ':'ПАУЗА';if(session.paused){clearInterval(timerId);clearTimeout(comboTimerId);if('speechSynthesis'in window)speechSynthesis.pause();}else{if('speechSynthesis'in window)speechSynthesis.resume();if(session.phase==='work'){timerId=setInterval(workTick,1000);scheduleNextCombo();}else{timerId=setInterval(restTick,1000);}}}
 function skipRest(){clearInterval(timerId);clearTimeout(comboTimerId);session.round++;session.paused=false;showScreen('training');showRound();timerId=setInterval(workTick,1000);}
 document.querySelectorAll('.library-combo').forEach(el=>el.addEventListener('change',()=>{updateLibraryCount();saveAll();}));
-$('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);
+$('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);$('cancelEditCombo').addEventListener('click',resetComboEditor);
 $('comboMode').addEventListener('change',saveAll);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{showScreen(b.dataset.tab);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===b.dataset.tab));}));
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
