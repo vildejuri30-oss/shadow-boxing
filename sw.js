@@ -1,4 +1,4 @@
-const CACHE = "shadow-boxing-shell-v9";
+const CACHE = "shadow-boxing-shell-v10";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
