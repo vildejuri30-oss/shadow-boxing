@@ -34,6 +34,41 @@ body[data-theme="light"] .progress span{background:#dce3e9}
 body[data-theme="light"] .progress span.done{background:var(--accent)}
 body[data-theme="light"] .stat{background:#fff}
 body[data-theme="light"] .combo-code{color:var(--accent)}
+
+/* Warm, compact boxing-console visual system */
+:root{--accent:#ee5638;--green:#279b70}
+body[data-theme="light"]{--bg:#f7f5ed;--card:#fff;--card2:#f0ede3;--text:#252b30;--muted:#858783;--line:#e4e1d8;--green:#299b70;background:var(--bg);color:var(--text)}
+body[data-theme="light"] .app{max-width:430px}
+body[data-theme="light"] .top{padding:14px 0 10px}
+body[data-theme="light"] .brand{color:#e85b40}
+body[data-theme="light"] .eyebrow{color:#92948e;letter-spacing:1.6px}
+body[data-theme="light"] .hero{font-size:29px;line-height:1.08;letter-spacing:-.8px;margin:6px 0 16px}
+body[data-theme="light"] .panel{background:#fff;border:1px solid #e5e2d9;border-radius:19px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(48,42,30,.025)}
+body[data-theme="light"] .section-title{font-size:15px;font-weight:850;margin-bottom:11px}
+body[data-theme="light"] .tabs{gap:5px;background:#eae7dc;border-radius:13px;padding:3px;margin:10px 0 13px}
+body[data-theme="light"] .tab{background:transparent;border:0;color:#888981;border-radius:10px;padding:10px 7px;font-size:13px}
+body[data-theme="light"] .tab.active{background:#fff;color:#292e32;box-shadow:0 1px 3px rgba(40,40,30,.08)}
+body[data-theme="light"] .chips{gap:7px}
+body[data-theme="light"] .chip{background:#fff;border:1px solid #dedbd2;color:#555b5e;border-radius:24px;padding:9px 12px;min-height:38px;font-size:13px;font-weight:700}
+body[data-theme="light"] .chip.on{background:#ed583b;border-color:#ed583b;color:#fff}
+body[data-theme="light"] #strikes+.chips .chip.on:after{content:" ✓";font-weight:900}
+body[data-theme="light"] .level-title{color:#e45c43;font-size:11px;letter-spacing:1.5px;margin:16px 0 7px}
+body[data-theme="light"] #defenses{--accent:#299b70}
+body[data-theme="light"] .preset-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+body[data-theme="light"] .preset{min-height:50px;text-align:left;white-space:normal;background:#fff;border:1px solid #e2dfd6;color:#30363a;border-radius:13px;padding:10px 11px;font-size:13px;line-height:1.2}
+body[data-theme="light"] .preset.on{background:#fff4e8;border-color:#e7cda9;color:#30363a}
+body[data-theme="light"] .field label{color:#858783;font-size:12px}
+body[data-theme="light"] .field select,body[data-theme="light"] .field input{background:#fff;border:1px solid #dfdcd3;color:#30363a;border-radius:12px;font-size:15px}
+body[data-theme="light"] .secondary{background:#f2f0e9;border:1px solid #dedbd2;color:#30363a}
+body[data-theme="light"] .combo-card{background:#fff;border:1px solid #e5e2d9;border-radius:15px}
+body[data-theme="light"] .combo-select{color:#42494d}
+body[data-theme="light"] .hint{color:#858783}
+body[data-theme="light"] .theme-toggle{background:#fff;border:1px solid #e2dfd6;color:#555b5e}
+body[data-theme="light"] .move{background:#fff;border-color:#dedbd2;color:#30363a}
+body[data-theme="light"] .move.def{color:#278c68}
+body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
+@media(min-width:700px){body[data-theme="light"] .app{max-width:430px}}
+
 @media(min-width:520px){body{padding-left:24px;padding-right:24px}.hero{font-size:36px}}
 </style>
 </head>
