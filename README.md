@@ -14,3 +14,6 @@ Tiny Vanya M1 neural voice is **not included yet**. The current build uses the i
 
 ## Deployment
 GitHub Actions deploys the root directory to GitHub Pages on every push to main.
+
+
+Last deployment workflow adjustment: 2026-12-28T19:18:49.240Z.
