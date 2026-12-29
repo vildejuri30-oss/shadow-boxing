@@ -295,6 +295,7 @@ function generateCombo(config,state={}){
   // Avoid starting with body shot; body shot is only introduced after an attack.
   if(combo.length===0)choices=choices.filter(x=>x!=='По корпусу');
   if(!choices.length)choices=pool.filter(x=>x!=='По корпусу');
+  if(!choices.length)break;
   let pick=rand(choices);
   // Double jab is a standalone entry; don't insert it in the middle.
   if(pick==='Двойной джеб'&&combo.length>0){const alt=choices.filter(x=>x!=='Двойной джеб');if(alt.length)pick=rand(alt);}
