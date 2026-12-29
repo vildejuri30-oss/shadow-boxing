@@ -1,4 +1,4 @@
-const CACHE = "shadow-boxing-shell-v46";
+const CACHE = "shadow-boxing-shell-v47";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json",
   "./audio/jab.mp3", "./audio/double-jab.mp3", "./audio/cross.mp3", "./audio/lead-hook.mp3",
   "./audio/rear-hook.mp3", "./audio/uppercut.mp3", "./audio/body-shot.mp3", "./audio/slip.mp3",
