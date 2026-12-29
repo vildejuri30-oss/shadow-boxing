@@ -524,6 +524,7 @@ function playQueue(){
  audioBusy=true;
  const job=audioQueue.shift();let i=0;
  function next(){
+  if(runId!==audioRunId)return;
   if(i>=job.parts.length){
    activeAudio=null;clearSpeaking();audioBusy=false;
    if(job.done)job.done();
@@ -537,7 +538,7 @@ function playQueue(){
    Array.from(visual.children).forEach((node,index)=>node.classList.toggle('speaking',index===moveIndex));
   }
   const file=phraseFile(phrase);
-  if(!file){fallbackSpeak(phrase,()=>advanceAudio(next,gapAfterMove(job.parts,moveIndex,job)));return;}
+  if(!file){fallbackSpeak(phrase,()=>{if(runId===audioRunId)advanceAudio(next,gapAfterMove(job.parts,moveIndex,job));});return;}
   let settled=false,watchdog=null;
   const finish=(useFallback=false)=>{
    if(settled||runId!==audioRunId)return;settled=true;if(watchdog)clearTimeout(watchdog);
