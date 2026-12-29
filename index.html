@@ -88,7 +88,7 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
 </head>
 <body data-theme="light">
 <div class="app">
- <div class="top"><div class="brand">SHADOW / ROUND</div><div style="display:flex;gap:7px;align-items:center"><button id="updateApp" class="theme-toggle" type="button">↻ Обновить</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Переключить тему">☀ Светлая</button></div></div>
+ <div class="top"><div class="brand">SHADOW / ROUND</div><div style="display:flex;gap:7px;align-items:center"><button id="updateApp" class="theme-toggle" type="button" onclick="location.replace('./?refresh='+Date.now())">↻ Обновить</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Переключить тему">☀ Светлая</button></div></div>
  <section id="setup" class="screen active">
   <div class="eyebrow">Тренировочный конструктор</div><h1 class="hero">Настрой свою<br>работу в тени.</h1>
   <div class="panel" id="installHelp">
