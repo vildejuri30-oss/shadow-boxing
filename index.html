@@ -338,10 +338,10 @@ function generateCombo(config,state={}){
   }
  }
  // Final guards: double jab is an entry only; body shot cannot lead.
- for(let i=1;i<combo.length;i++)if(combo[i]==='Двойной джеб')combo[i]=rand(normalPool.length?normalPool:(defs.length?defs:strikes.filter(x=>x!=='Двойной джеб')));
- if(combo[0]==='По корпусу')combo[0]=rand(available.length?available:strikes.filter(x=>x!=='По корпусу'));
+ for(let i=1;i<combo.length;i++)if(combo[i]==='Двойной джеб'){const replacements=normalPool.length?normalPool:(defs.length?defs:strikes.filter(x=>x!=='Двойной джеб'));if(replacements.length)combo[i]=rand(replacements);else combo.splice(i,1);}
+ if(combo[0]==='По корпусу'){const replacements=available.length?available:strikes.filter(x=>x!=='По корпусу');if(replacements.length)combo[0]=rand(replacements);}
  for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]){
-  const replacement=defs.find(x=>x!==combo[i-1])||strikes.find(x=>x!==combo[i-1]&&x!=='По корпусу'&&x!=='Двойной джеб');
+  const replacement=defs.find(x=>x!==combo[i-1])||strikes.find(x=>x!==combo[i-1]&&x!=='Двойной джеб');
   if(replacement)combo[i]=replacement;
  }
  return combo;
