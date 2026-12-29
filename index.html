@@ -494,7 +494,7 @@ function playQueue(){
    voiceAudio.onended=voiceAudio.onerror=voiceAudio.onabort=null;
    if(useFallback){try{voiceAudio.pause();}catch(e){}fallbackSpeak(phrase,()=>setTimeout(next,gapAfterMove(job.parts,moveIndex,job)));return;}
    if(activeAudio===voiceAudio)activeAudio=null;
-   setTimeout(next,gapAfterMove(job.parts,moveIndex));
+   setTimeout(next,gapAfterMove(job.parts,moveIndex,job));
   };
   activeAudio=voiceAudio;
   try{
