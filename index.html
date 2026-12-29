@@ -228,7 +228,7 @@ function renderSelectedRotation(){
   const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(strike,$('stance').value);
   const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(strike,$('stance').value)+' · отдельный удар';
   const actions=document.createElement('div');actions.className='rotation-actions';
-  const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.addEventListener('click',()=>{selected.delete(strike);updateChips();saveAll();});
+  const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.addEventListener('click',()=>{selected.delete(strike);updateChips();renderSelectedRotation();saveAll();});
   actions.append(remove);main.append(name,code);item.append(main,actions);root.appendChild(item);
  });
  chosen.forEach(check=>{
