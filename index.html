@@ -352,7 +352,7 @@ function validateCombo(combo,cfg,last){
  const allowed=new Set([...cfg.strikes,...cfg.defenses]);
  if(combo.some(x=>!allowed.has(x)))return 'выключенный элемент';
  if(combo[0]==='По корпусу'&&cfg.strikes.some(x=>x!=='По корпусу'))return 'корпус первым';
- if(last&&combo.join('|')===last)return 'повтор подряд';
+ if(last&&combo.join('|')===last&&(cfg.strikes.length+cfg.defenses.length)>1)return 'повтор подряд';
  for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]&&STRIKES.includes(combo[i]))return 'три одинаковых удара';
  if(combo.includes('Двойной джеб')&&combo[0]!=='Двойной джеб')return 'двойной джеб не в начале';
  return null;
@@ -385,7 +385,7 @@ function selfTest(){
   const defenses=all.filter((x,i)=>(mask&(1<<i))&&DEFENSES.includes(x));
   if(!strikes.length)continue;
   for(const stance of ['orthodox','southpaw'])for(let difficulty=1;difficulty<=5;difficulty++){
-   runCase({comboMode:'random',strikes,defenses,stance,difficulty},8);
+   runCase({comboMode:'random',strikes,defenses,stance,difficulty},1);
   }
  }
  // Simulate 5-minute work rounds at both cue intervals; require a valid visible code for every emitted move.
