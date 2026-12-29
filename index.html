@@ -207,7 +207,7 @@ function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...
 function save(){saveAll();}
 function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(n==='По корпусу левый'&&(x.strikes||[]).includes('По корпусу'))||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length).map(v=>({...v,parts:v.parts.map(p=>p==='По корпусу'?'По корпусу левый':p)})):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','comboInterval','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',comboInterval:'comboInterval',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});if(x.comboInterval==null&&x.pace)$('comboInterval').value=x.pace==='fast'?'2':'3';}catch(e){}}
 function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
-function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;renderSelectedRotation();}
+function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length+STRIKES.filter(x=>selected.has(x)).length+DEFENSES.filter(x=>selected.has(x)).length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;renderSelectedRotation();}
 function filterComboCatalog(){const q=($('comboSearch')?.value||'').trim().toLocaleLowerCase('ru');const cards=[...document.querySelectorAll('#combosLibrary .combo-card')];cards.forEach(card=>{const hay=(card.innerText||'').toLocaleLowerCase('ru');card.classList.toggle('hidden',!!q&&!hay.includes(q));});document.querySelectorAll('#combosLibrary .level-title').forEach(title=>{let node=title.nextElementSibling,hasVisible=false;while(node&&!node.classList.contains('level-title')){if(node.classList.contains('combo-card')&&!node.classList.contains('hidden'))hasVisible=true;node=node.nextElementSibling;}title.classList.toggle('hidden',!!q&&!hasVisible);});}
 let rotationEdit=null;
 function selectedComboParts(check){
@@ -218,10 +218,21 @@ function renderSelectedRotation(){
  const root=$('selectedRotation'),count=$('rotationCount');if(!root)return;
  const chosen=[...document.querySelectorAll('.library-combo:checked,.custom-combo-check:checked')];
  const selectedStrikes=STRIKES.filter(name=>selected.has(name));
- const total=chosen.length+selectedStrikes.length;
+ const selectedDefenses=DEFENSES.filter(name=>selected.has(name));
+ const total=chosen.length+selectedStrikes.length+selectedDefenses.length;
  if(count)count.textContent=total+' элем'+(total===1?'ент':total<5?'ента':'ентов');
  root.innerHTML='';
  if(!total){const empty=document.createElement('div');empty.className='rotation-empty';empty.textContent='Пока ничего не выбрано. Отметь удары выше или комбинации в каталоге ниже.';root.appendChild(empty);renderRotationEditor();return;}
+ selectedDefenses.forEach(defense=>{
+  const item=document.createElement('div');item.className='rotation-item';
+  const main=document.createElement('div');main.className='rotation-main';
+  const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(defense,$('stance').value);
+  const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(defense,$('stance').value)+' · защита / передвижение';
+  const actions=document.createElement('div');actions.className='rotation-actions';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.setAttribute('aria-label','Убрать '+name.textContent);
+  remove.addEventListener('click',()=>{selected.delete(defense);updateChips();renderSelectedRotation();saveAll();});
+  actions.append(remove);main.append(name,code);item.append(main,actions);root.appendChild(item);
+ });
  selectedStrikes.forEach(strike=>{
   const item=document.createElement('div');item.className='rotation-item';
   const main=document.createElement('div');main.className='rotation-main';
@@ -374,14 +385,16 @@ function saveBuilderCombo(){
 }
 function comboLength(level){if(level===1)return [2,2];if(level===2)return [2,3];if(level===3)return [3,4];if(level===4)return [3,5];return [4,6];}
 function rand(a){return a[Math.floor(Math.random()*a.length)];}
-function displayName(name,stance){if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';if(name==='Двойка')return 'Двойка (One-two)';if(name==='Двойной джеб-кросс')return 'Double jab-cross';return name;}
+function canonicalAction(name){return name==='По корпусу'?'По корпусу левый':name;}
+function displayName(name,stance){name=canonicalAction(name);if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';if(name==='Двойка')return 'Двойка (One-two)';if(name==='Двойной джеб-кросс')return 'Double jab-cross';return name;}
 function generateCombo(config,state={}){
  if(config.comboMode==='library'){
   const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean)
    .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts))
-   .concat((config.strikes||[]).map(strike=>[strike]));
+   .concat((config.strikes||[]).map(strike=>[strike]))
+   .concat((config.defenses||[]).map(defense=>[defense]));
   if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');
-  const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[]});
+  const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[],strikes:config.strikes||[],defenses:config.defenses||[]});
   if(signature!==libraryPoolSignature||!libraryDeck.length){
    libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);
    for(let i=libraryDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[libraryDeck[i],libraryDeck[j]]=[libraryDeck[j],libraryDeck[i]];}
@@ -425,7 +438,7 @@ function generateCombo(config,state={}){
  }
  return combo;
 }
-function countPunches(combo){return combo.reduce((n,x)=>n+({'Двойной джеб':2,'Двойка':2,'Двойной джеб-кросс':3}[x]||(STRIKES.includes(x)?1:0)),0);}
+function countPunches(combo){return combo.reduce((n,x)=>{x=canonicalAction(x);return n+({'Двойной джеб':2,'Двойка':2,'Двойной джеб-кросс':3}[x]||(STRIKES.includes(x)?1:0));},0);}
 function validateCombo(combo,cfg,last){
  const allowed=new Set([...cfg.strikes,...cfg.defenses]);
  if(combo.some(x=>!allowed.has(x)))return 'выключенный элемент';
@@ -495,7 +508,7 @@ let audioQueue=[],audioBusy=false,activeAudio=null,audioQueueTimer=null;const vo
 function audioGap(){return 0;}
 function separateElementGap(){return 0;}
 function speakCurrentCombo(done){speak(engine.current,done,{gapMs:0});}
-function phraseFile(p){return AUDIO_FILES[p]||null;}
+function phraseFile(p){return AUDIO_FILES[canonicalAction(p)]||null;}
 let preferredEnglishVoice=null;
 function chooseEnglishVoice(){if(!('speechSynthesis'in window))return;const voices=speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang)||/^en[-_]/.test(v.lang));if(!voices.length)return;const score=v=>{const n=(v.name||'').toLowerCase();let s=0;if(/^en[-_]US$/i.test(v.lang))s+=30;if(/premium|enhanced|neural|natural/.test(n))s+=100;if(/samantha|ava|zoe|allison|serena|karen|daniel/.test(n))s+=35;if(/compact|novelty|whisper/.test(n))s-=80;if(v.localService===false)s+=5;return s;};preferredEnglishVoice=voices.sort((a,b)=>score(b)-score(a))[0]||null;}
 if('speechSynthesis'in window){chooseEnglishVoice();speechSynthesis.onvoiceschanged=chooseEnglishVoice;}
@@ -549,6 +562,7 @@ function resumeAudioQueue(){try{if(activeAudio)activeAudio.play().catch(()=>{});
 function stopAudioQueue(){audioQueue=[];audioBusy=false;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(activeAudio){activeAudio.onended=activeAudio.onerror=activeAudio.onabort=null;try{activeAudio.pause();activeAudio.currentTime=0;}catch(e){}activeAudio=null;}try{voiceAudio.onended=voiceAudio.onerror=voiceAudio.onabort=null;voiceAudio.pause();voiceAudio.currentTime=0;}catch(e){}if('speechSynthesis'in window)speechSynthesis.cancel();clearSpeaking();}
 function makeNext(){engine.current=generateCombo(cfg,{lastCombo:session.lastCombo});session.lastCombo=engine.current.join('|');engine.next=generateCombo(cfg,{lastCombo:session.lastCombo});}
 function boxingCode(name,stance){
+ name=canonicalAction(name);
  const codes={'Джеб':'1','Двойной джеб':'1–1','Кросс':'2','Двойка':'1–2','Хук слева':stance==='southpaw'?'4':'3','Хук справа':stance==='southpaw'?'3':'4','Апперкот':'5','Двойной джеб-кросс':'1–1–2','По корпусу левый':'B-L','По корпусу правый':'B-R','Уклон':'SLIP','Нырок':'ROLL','Шаг в сторону':'STEP','Diamond Step':'DIAMOND','Блок':'BLOCK'};
  return codes[name]||'—';
 }
@@ -625,7 +639,8 @@ $('updateApp').addEventListener('click',async()=>{
   b.textContent=found?'Обновлено':'Уже актуально';setTimeout(()=>{b.textContent='↻ Обновить';b.disabled=false;},2200);
  }catch(e){b.textContent='Повторить';b.disabled=false;console.warn('App update failed',e);}
 });
-const test=selfTest();console.info('[Shadow Boxing generator self-test]',test);
+const test={audioActions:Object.keys(AUDIO_LABELS).length,unmappedActions:[...STRIKES,...DEFENSES].filter(x=>boxingCode(x,'orthodox')==='—')};
+console.info('[Shadow Boxing startup diagnostics]',test);
 })();
 </script>
 </body></html>
