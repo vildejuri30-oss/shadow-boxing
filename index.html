@@ -70,6 +70,7 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
 @media(min-width:700px){body[data-theme="light"] .app{max-width:430px}}
 
 @media(min-width:520px){body{padding-left:24px;padding-right:24px}.hero{font-size:36px}}
+.combo-numbers{font-size:clamp(38px,12vw,58px);font-weight:950;line-height:1.05;letter-spacing:1px;color:var(--accent);font-variant-numeric:tabular-nums;min-height:60px;padding:8px 2px 12px;overflow-wrap:anywhere}.combo-numbers:empty:after{content:"—"}
 </style>
 </head>
 <body data-theme="light">
@@ -147,7 +148,7 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
   <div class="panel">
    <div class="round-head"><div id="roundLabel" class="round-label">Раунд 1 из 6</div><div id="phase" class="status">РАБОТА</div></div>
    <div id="timer" class="timer">03:00</div><div id="progress" class="progress"></div>
-   <div class="combo-label">ТЕКУЩАЯ КОМБИНАЦИЯ</div><div id="combo" class="combo"></div>
+   <div class="combo-label">НОМЕРА УДАРОВ</div><div id="comboNumbers" class="combo-numbers" aria-live="polite">—</div><div class="combo-label">ТЕКУЩАЯ КОМБИНАЦИЯ</div><div id="combo" class="combo"></div>
    <div id="nextLine" class="nextline">Далее: —</div>
   </div>
   <div class="stats"><div class="stat"><strong id="punchCount">0</strong><span>УДАРОВ В ТРЕНИРОВКЕ</span></div><div class="stat"><strong id="comboCount">0</strong><span>КОМБИНАЦИЙ</span></div></div>
@@ -375,7 +376,7 @@ if('speechSynthesis'in window){chooseEnglishVoice();speechSynthesis.onvoiceschan
 function fallbackSpeak(p,done){if(!('speechSynthesis'in window)){done&&done();return;}try{const u=new SpeechSynthesisUtterance(AUDIO_LABELS[p]||p);u.lang='en-US';if(preferredEnglishVoice)u.voice=preferredEnglishVoice;u.rate=0.94;u.pitch=0.96;u.volume=1;let settled=false;const finish=()=>{if(settled)return;settled=true;done&&done();};u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){done&&done();}}
 function speak(text,done){audioQueue.push({parts:Array.isArray(text)?text:[text],done});if(!audioBusy)playQueue();}
 function clearSpeaking(){const visual=$('combo');if(visual)Array.from(visual.children).forEach(node=>node.classList.remove('speaking'));}
-function playQueue(){if(!audioQueue.length){audioBusy=false;activeAudio=null;clearSpeaking();return;}audioBusy=true;const job=audioQueue.shift();let i=0;function next(){if(i>=job.parts.length){activeAudio=null;clearSpeaking();job.done&&job.done();audioQueueTimer=setTimeout(()=>{audioQueueTimer=null;playQueue();},audioGap());return;}const moveIndex=i;const phrase=String(job.parts[i++]);const visual=$('combo');if($('training').classList.contains('active')&&visual.children.length===job.parts.length){Array.from(visual.children).forEach((node,index)=>node.classList.toggle('speaking',index===moveIndex));}const file=phraseFile(phrase);if(!file){fallbackSpeak(phrase,()=>setTimeout(next,audioGap()));return;}const a=new Audio('audio/'+file);activeAudio=a;let settled=false;const finish=()=>{if(settled)return;settled=true;a.onended=a.onerror=a.onabort=null;if(activeAudio===a)activeAudio=null;setTimeout(next,audioGap());};a.onended=finish;a.onerror=()=>fallbackSpeak(phrase,finish);a.onabort=()=>fallbackSpeak(phrase,finish);a.play().catch(()=>fallbackSpeak(phrase,finish));}next();}
+function playQueue(){if(!audioQueue.length){audioBusy=false;activeAudio=null;clearSpeaking();return;}audioBusy=true;const job=audioQueue.shift();let i=0;function next(){if(i>=job.parts.length){activeAudio=null;clearSpeaking();job.done&&job.done();audioQueueTimer=setTimeout(()=>{audioQueueTimer=null;playQueue();},audioGap());return;}const moveIndex=i;const phrase=String(job.parts[i++]);const visual=$('combo');if($('training').classList.contains('active')&&visual.children.length===job.parts.length){Array.from(visual.children).forEach((node,index)=>node.classList.toggle('speaking',index===moveIndex));}const file=phraseFile(phrase);if(!file){fallbackSpeak(phrase,()=>setTimeout(next,audioGap()));return;}const a=new Audio('audio/'+file);activeAudio=a;let settled=false;let watchdog=null;const finish=()=>{if(settled)return;settled=true;if(watchdog)clearTimeout(watchdog);a.onended=a.onerror=a.onabort=null;if(activeAudio===a)activeAudio=null;setTimeout(next,audioGap());};watchdog=setTimeout(finish,1800);a.onended=finish;a.onerror=()=>fallbackSpeak(phrase,finish);a.onabort=()=>fallbackSpeak(phrase,finish);a.play().catch(()=>fallbackSpeak(phrase,finish));}next();}
 function pauseAudioQueue(){try{if(activeAudio)activeAudio.pause();if('speechSynthesis'in window)speechSynthesis.pause();}catch(e){}}
 function resumeAudioQueue(){try{if(activeAudio)activeAudio.play().catch(()=>{});if('speechSynthesis'in window)speechSynthesis.resume();}catch(e){}}
 function stopAudioQueue(){audioQueue=[];audioBusy=false;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(activeAudio){activeAudio.onended=activeAudio.onerror=activeAudio.onabort=null;try{activeAudio.pause();activeAudio.currentTime=0;}catch(e){}activeAudio=null;}if('speechSynthesis'in window)speechSynthesis.cancel();clearSpeaking();}
@@ -385,6 +386,7 @@ function boxingCode(name,stance){
  return codes[name]||'—';
 }
 function renderCombo(combo){
+ $('comboNumbers').textContent=combo.map(name=>boxingCode(name,cfg.stance)).join('  ·  ');
  $('combo').innerHTML='';
  combo.forEach((name,i)=>{
   const d=document.createElement('div');d.className='move'+(i===0?' next':'')+(cfg.defenses.includes(name)?' def':'');d.dataset.moveIndex=String(i);
