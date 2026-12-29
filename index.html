@@ -276,74 +276,51 @@ function comboLength(level){if(level===1)return [2,2];if(level===2)return [2,3];
 function rand(a){return a[Math.floor(Math.random()*a.length)];}
 function displayName(name,stance){if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';return name;}
 function generateCombo(config,state={}){
- if(config.comboMode==='library'){const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean).concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[]});if(signature!==libraryPoolSignature||!libraryDeck.length){libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);for(let i=libraryDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[libraryDeck[i],libraryDeck[j]]=[libraryDeck[j],libraryDeck[i]];}if(libraryDeck.length>1&&pool[libraryDeck[libraryDeck.length-1]].join('|')===state.lastCombo){[libraryDeck[0],libraryDeck[libraryDeck.length-1]]=[libraryDeck[libraryDeck.length-1],libraryDeck[0]];}}return pool[libraryDeck.pop()].slice();}
- const strikes=config.strikes.slice(), defs=config.defenses.slice();
- if(!strikes.length)throw Error('Выберите хотя бы один удар.');
- const [min,max]=comboLength(config.difficulty), target=min+Math.floor(Math.random()*(max-min+1));
- const available=strikes.filter(x=>x!=='По корпусу');
- const hasDouble=strikes.includes('Двойной джеб');
- let combo=[], strikeRun=0,lastStrike=null;
- const normalPool=available.filter(x=>x!=='Двойной джеб');
- const pool=normalPool.length?normalPool:(hasDouble?[]:strikes);
- // When double jab is the only selected punch, use it as the sole entry element.
- if(hasDouble && normalPool.length===0)combo.push('Двойной джеб');
- else if(hasDouble && Math.random()<0.34){combo.push('Двойной джеб');strikeRun=0;}
- let strikeSlots=Math.max(1,target);
- while(combo.length<strikeSlots&&pool.length){
-  let choices=pool.filter(x=>!(x===lastStrike&&strikeRun>=2));
-  if(!choices.length)break;
-  // Avoid starting with body shot; body shot is only introduced after an attack.
-  if(combo.length===0)choices=choices.filter(x=>x!=='По корпусу');
-  if(!choices.length)choices=pool.filter(x=>x!=='По корпусу');
-  if(!choices.length)break;
-  let pick=rand(choices);
-  // Double jab is a standalone entry; don't insert it in the middle.
-  if(pick==='Двойной джеб'&&combo.length>0){const alt=choices.filter(x=>x!=='Двойной джеб');if(alt.length)pick=rand(alt);}
-  combo.push(pick);
-  if(STRIKES.includes(pick)&&pick!=='Двойной джеб'){if(pick===lastStrike)strikeRun++;else{lastStrike=pick;strikeRun=1;}}
-  else {lastStrike=null;strikeRun=0;}
-  // If only one punch is enabled, don't produce an endless chain; one or two strikes then reset with defense.
-  if(strikes.filter(x=>x!=='Двойной джеб').length===1 && combo.length>=2)break;
+ if(config.comboMode==='library'){
+  const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean)
+   .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));
+  if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');
+  const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[]});
+  if(signature!==libraryPoolSignature||!libraryDeck.length){
+   libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);
+   for(let i=libraryDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[libraryDeck[i],libraryDeck[j]]=[libraryDeck[j],libraryDeck[i]];}
+   if(libraryDeck.length>1&&pool[libraryDeck[libraryDeck.length-1]].join('|')===state.lastCombo)
+    [libraryDeck[0],libraryDeck[libraryDeck.length-1]]=[libraryDeck[libraryDeck.length-1],libraryDeck[0]];
+  }
+  return pool[libraryDeck.pop()].slice();
  }
- // Body shot may follow an attack, never lead.
- if(strikes.includes('По корпусу')&&combo.length>=1&&combo.length<max&&Math.random()<0.28)combo.push('По корпусу');
- // Defensive punctuation after 2-3 punches when selected.
- const punchElements=combo.filter(x=>STRIKES.includes(x)).length;
- const defensePool=defs.filter(x=>['Уклон','Нырок','Шаг в сторону'].includes(x));
- if(defensePool.length&&punchElements>=2&&Math.random()<0.68)combo.push(rand(defensePool));
- // If one strike is enabled, pair it with defense when available.
- if(strikes.length===1&&defs.length&&combo.length<2)combo.push(rand(defs));
- if(combo.length<2&&defs.length)combo.push(rand(defs));
- if(!combo.length&&hasDouble)combo.push('Двойной джеб');
- // A body-only setup is valid; do not silently generate an empty combination.
- if(!combo.length&&strikes.includes('По корпусу'))combo.push('По корпусу');
- // No duplicate consecutive combo.
- if(state.lastCombo&&combo.join('|')===state.lastCombo){
-  const idx=combo.findIndex(x=>defs.some(d=>d!==x));
-  if(idx>=0)combo[idx]=rand(defs.filter(x=>x!==combo[idx]));
-  else {const idx2=combo.findIndex(x=>strikes.some(v=>v!==x&&v!=='По корпусу'&&v!=='Двойной джеб'));if(idx2>=0)combo[idx2]=rand(strikes.filter(x=>x!==combo[idx2]&&x!=='По корпусу'&&x!=='Двойной джеб'));}
-  // Degenerate case: one enabled punch and no defense. Alternate a single cue with a double cue.
-  if(combo.join('|')===state.lastCombo){
-   const onlyPunch=strikes.length===1?strikes[0]:null;
-   if(onlyPunch&&defs.length){
-    const d=defs[0];
-    if(onlyPunch==='Двойной джеб')combo=state.lastCombo.split('|').length===2?[onlyPunch,d,d]:[onlyPunch,d];
-    else combo=state.lastCombo===onlyPunch+'|'+d?[d,onlyPunch]:[onlyPunch,d];
-   }else if(onlyPunch&&!defs.length){combo=state.lastCombo===onlyPunch+'|'+onlyPunch?[onlyPunch]:[onlyPunch,onlyPunch];}
-   else {
-    const alternatives=strikes.filter(x=>x!=='По корпусу'&&x!=='Двойной джеб');
-    const ix=combo.findIndex(x=>alternatives.some(a=>a!==x));
-    if(ix>=0)combo[ix]=rand(alternatives.filter(x=>x!==combo[ix]));
-    else if(defs.length)combo.push(rand(defs));
-   }
+ const strikes=(config.strikes||[]).slice(),defs=(config.defenses||[]).slice();
+ if(!strikes.length)throw Error('Выберите хотя бы один удар.');
+ const focus=config.roundStrike&&strikes.includes(config.roundStrike)?config.roundStrike:null;
+ const attackPool=focus?[focus]:strikes.filter(x=>x!=='Двойной джеб');
+ const available=attackPool.length?attackPool:strikes.slice();
+ const [min,max]=comboLength(config.difficulty||3);
+ const target=min+Math.floor(Math.random()*(max-min+1));
+ const combo=[];
+ // A round can focus on one punch: repeat it deliberately throughout the round.
+ if(focus){
+  const repeats=Math.max(2,Math.min(5,target));
+  for(let i=0;i<repeats;i++)combo.push(focus);
+ }else{
+  if(strikes.includes('Двойной джеб')&&Math.random()<0.25)combo.push('Двойной джеб');
+  while(combo.length<target){
+   let choices=available.filter(x=>x!=='Двойной джеб');
+   if(!choices.length)choices=strikes.slice();
+   if(!choices.length)break;
+   combo.push(rand(choices));
   }
  }
- // Final guards: double jab is an entry only; body shot cannot lead.
- for(let i=1;i<combo.length;i++)if(combo[i]==='Двойной джеб'){const replacements=normalPool.length?normalPool:(defs.length?defs:strikes.filter(x=>x!=='Двойной джеб'));if(replacements.length)combo[i]=rand(replacements);else combo.splice(i,1);}
- if(combo[0]==='По корпусу'){const replacements=available.length?available:strikes.filter(x=>x!=='По корпусу');if(replacements.length)combo[0]=rand(replacements);}
- for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]){
-  const replacement=defs.find(x=>x!==combo[i-1])||strikes.find(x=>x!==combo[i-1]&&x!=='Двойной джеб');
-  if(replacement)combo[i]=replacement;
+ // Defense is an optional movement cue, not a replacement for a punch.
+ const defensePool=defs.filter(x=>DEFENSES.includes(x));
+ if(defensePool.length&&combo.length>=2&&Math.random()<0.35)combo.push(rand(defensePool));
+ // If only defensive actions were selected, require at least one attack by configuration.
+ if(!combo.length)combo.push(strikes[0]);
+ // Avoid exact duplicate combo back-to-back when alternatives exist.
+ if(state.lastCombo&&combo.join('|')===state.lastCombo){
+  if(focus&&combo.length>1)combo.push(focus);
+  else if(defensePool.length)combo.push(rand(defensePool));
+  else if(available.length>1)combo[combo.length-1]=rand(available.filter(x=>x!==combo[combo.length-1]));
+  else if(available.length===1)combo.push(available[0]);
  }
  return combo;
 }
