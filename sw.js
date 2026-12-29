@@ -1,5 +1,10 @@
-const CACHE = "shadow-boxing-shell-v21";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json"];
+const CACHE = "shadow-boxing-shell-v22";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json",
+  "./audio/jab.mp3", "./audio/double-jab.mp3", "./audio/cross.mp3", "./audio/lead-hook.mp3",
+  "./audio/rear-hook.mp3", "./audio/uppercut.mp3", "./audio/body-shot.mp3", "./audio/slip.mp3",
+  "./audio/duck.mp3", "./audio/side-step.mp3", "./audio/block.mp3", "./audio/diamond-step.mp3",
+  "./audio/gong.mp3", "./audio/rest-start.mp3", "./audio/rest-warning.mp3", "./audio/countdown.mp3",
+  "./audio/rest-end.mp3", "./audio/finish.mp3"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
