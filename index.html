@@ -421,6 +421,16 @@ function generateCombo(config,state={}){
   while(combo.length<target){
    let choices=available.filter(x=>x!=='Двойной джеб');
    if(!choices.length)choices=strikes.slice();
+   // Do not open with a body shot when other punches are available.
+   if(combo.length===0&&choices.some(x=>!['По корпусу левый','По корпусу правый'].includes(x))){
+    const nonBody=choices.filter(x=>!['По корпусу левый','По корпусу правый'].includes(x));
+    if(nonBody.length)choices=nonBody;
+   }
+   // Avoid three identical single strikes in a row where alternatives exist.
+   if(combo.length>=2&&combo[combo.length-1]===combo[combo.length-2]){
+    const alternatives=choices.filter(x=>x!==combo[combo.length-1]);
+    if(alternatives.length)choices=alternatives;
+   }
    if(!choices.length)break;
    combo.push(rand(choices));
   }
