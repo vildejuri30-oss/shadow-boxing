@@ -75,6 +75,15 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
 .rotation-search{margin-top:12px}.rotation-search label{display:block;font-size:12px;color:var(--muted);font-weight:800;margin:0 0 6px}.rotation-search input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);font-size:15px}.rotation-search input:focus{outline:2px solid var(--accent);outline-offset:1px}
 
 .rotation-actions{display:flex;flex-direction:column;gap:5px}.rotation-item .rotation-actions button{padding:7px 8px;font-size:10px}.rotation-item .rotation-code{font-size:12px;line-height:1.45;overflow-wrap:anywhere}.rotation-editor{margin-top:12px;padding:12px;border:1px solid var(--accent);border-radius:13px;background:rgba(238,86,56,.07)}.rotation-edit-title{font-size:13px;font-weight:900;margin-bottom:9px}.rotation-edit-parts{display:grid;gap:6px}.rotation-part{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:13px;font-weight:750}.rotation-part-actions{display:flex;gap:5px}.rotation-part-actions button,.rotation-add-row button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card2);color:var(--text);font-weight:900}.rotation-part-actions button:disabled{opacity:.3}.rotation-add-row{display:flex;gap:7px;margin-top:10px}.rotation-add-row select{min-width:0;flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.rotation-add-row button{font-size:11px}.rotation-editor .control-row{margin-top:9px}.rotation-editor .control-row button{margin-top:0;min-height:42px;padding:9px;font-size:12px}
+#builderPreview{display:flex;flex-direction:column;gap:7px;margin:12px 0;white-space:normal}
+.builder-step{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-width:0}
+.builder-step-number{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:900}
+.builder-step-name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.builder-step-controls{display:flex;gap:5px}
+.builder-step-action{width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-weight:900}
+.builder-step-action:disabled{opacity:.25}
+.builder-step-action.remove{color:var(--danger,#d44)}
+
 \n#updateApp{border-color:var(--accent);color:var(--accent);font-weight:900}#updateApp:disabled{opacity:.65}\n</style>
 </head>
 <body data-theme="light">
@@ -265,7 +274,20 @@ function renderRotationEditor(){
  saveRow.append(save,cancel);root.append(heading,list,addRow,saveRow);
 }
 function saveAll(){try{const data=readConfig();data.customCombos=customCombos;localStorage.setItem('shadowBoxingSettings',JSON.stringify(data));}catch(e){}}
-function updateBuilderPreview(){ $('builderPreview').textContent=builderCombo.length?builderCombo.map((x,i)=>(i+1)+'. '+displayName(x,$('stance').value)).join('  →  '):'Пока пусто';}
+function updateBuilderPreview(){
+ const root=$('builderPreview');if(!root)return;root.innerHTML='';
+ if(!builderCombo.length){root.textContent='Пока пусто — добавь первый элемент.';return;}
+ builderCombo.forEach((part,index)=>{
+  const item=document.createElement('div');item.className='builder-step';
+  const number=document.createElement('span');number.className='builder-step-number';number.textContent=String(index+1);
+  const name=document.createElement('strong');name.className='builder-step-name';name.textContent=displayName(part,$('stance').value);
+  const controls=document.createElement('div');controls.className='builder-step-controls';
+  const up=document.createElement('button');up.type='button';up.className='builder-step-action';up.textContent='↑';up.title='Переместить выше';up.disabled=index===0;up.addEventListener('click',()=>{[builderCombo[index-1],builderCombo[index]]=[builderCombo[index],builderCombo[index-1]];updateBuilderPreview();});
+  const down=document.createElement('button');down.type='button';down.className='builder-step-action';down.textContent='↓';down.title='Переместить ниже';down.disabled=index===builderCombo.length-1;down.addEventListener('click',()=>{[builderCombo[index+1],builderCombo[index]]=[builderCombo[index],builderCombo[index+1]];updateBuilderPreview();});
+  const remove=document.createElement('button');remove.type='button';remove.className='builder-step-action remove';remove.textContent='×';remove.title='Удалить элемент';remove.addEventListener('click',()=>{builderCombo.splice(index,1);updateBuilderPreview();});
+  controls.append(up,down,remove);item.append(number,name,controls);root.appendChild(item);
+ });
+}
 function renderCustomCombos(){
  const root=$('customComboList');if(!root)return;root.innerHTML='';
  if(!customCombos.length){const p=document.createElement('div');p.className='hint';p.textContent='Своих комбинаций пока нет.';root.appendChild(p);return;}
@@ -331,7 +353,7 @@ function importCustomCombos(file){
  reader.onerror=()=>{$('transferStatus').textContent='Не удалось прочитать файл.';$('importComboFile').value='';};
  reader.readAsText(file);
 }
-function addBuilderElement(){if(builderCombo.length>=8)return;builderCombo.push($('comboElement').value);updateBuilderPreview();}
+function addBuilderElement(){if(builderCombo.length>=20){$('setupError').textContent='Максимум 20 элементов в одной комбинации.';return;}builderCombo.push($('comboElement').value);$('setupError').textContent='';updateBuilderPreview();}
 function saveBuilderCombo(){
  if(builderCombo.length<2){$('setupError').textContent='Для комбинации добавьте минимум два элемента.';return;}
  const name=$('customComboName').value.trim()||'Моя комбинация '+(customCombos.length+1);
