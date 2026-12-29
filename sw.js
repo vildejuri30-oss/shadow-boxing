@@ -1,6 +1,6 @@
 const CACHE = "shadow-boxing-shell-v50";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json",
-  "./audio/jab.mp3", "./audio/double-jab.mp3", "./audio/cross.mp3", "./audio/lead-hook.mp3",
+  "./audio/jab.mp3", "./audio/double-jab.mp3", "./audio/one-two.mp3", "./audio/double-jab-cross.mp3", "./audio/cross.mp3", "./audio/lead-hook.mp3",
   "./audio/rear-hook.mp3", "./audio/uppercut.mp3", "./audio/body-shot.mp3", "./audio/slip.mp3",
   "./audio/duck.mp3", "./audio/side-step.mp3", "./audio/block.mp3", "./audio/diamond-step.mp3",
   "./audio/gong.mp3", "./audio/rest-start.mp3", "./audio/rest-warning.mp3", "./audio/countdown.mp3",
