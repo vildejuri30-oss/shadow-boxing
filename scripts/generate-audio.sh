@@ -1,19 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p audio
-make_voice(){ local file="$1" phrase="$2"; espeak -v en-us+m3 -s 145 -p 28 -a 185 -g 2 -w "/tmp/$file.wav" "$phrase"; ffmpeg -y -loglevel error -i "/tmp/$file.wav" -af "highpass=f=100,lowpass=f=8500,acompressor=threshold=-20dB:ratio=2:attack=10:release=100,loudnorm=I=-16:TP=-1.5:LRA=7" -codec:a libmp3lame -b:a 96k "audio/$file.mp3"; }
-make_voice jab "Jab"
-make_voice double-jab "Double jab"
-make_voice cross "Cross"
-make_voice lead-hook "Lead hook"
-make_voice rear-hook "Rear hook"
-make_voice uppercut "Uppercut"
-make_voice body-shot "Body shot"
-make_voice slip "Slip"
-make_voice duck "Duck"
-make_voice side-step "Side step"
-make_voice diamond-step "Diamond step"
-make_voice block "Block"
+mkdir -p audio /tmp/kokoro
+MODEL_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.int8.onnx"
+VOICES_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin"
+curl -fL --retry 3 "$MODEL_URL" -o /tmp/kokoro/kokoro-v1.0.int8.onnx
+curl -fL --retry 3 "$VOICES_URL" -o /tmp/kokoro/voices-v1.0.bin
+python3 - <<'PY'
+import os
+import soundfile as sf
+from kokoro_onnx import Kokoro
+model = "/tmp/kokoro/kokoro-v1.0.int8.onnx"
+voices = "/tmp/kokoro/voices-v1.0.bin"
+tts = Kokoro(model, voices)
+commands = {
+    "jab": "Jab",
+    "double-jab": "Double jab",
+    "cross": "Cross",
+    "lead-hook": "Lead hook",
+    "rear-hook": "Rear hook",
+    "uppercut": "Uppercut",
+    "body-shot": "Body shot",
+    "slip": "Slip",
+    "duck": "Duck",
+    "side-step": "Side step",
+    "diamond-step": "Diamond step",
+    "block": "Block",
+}
+for filename, phrase in commands.items():
+    samples, rate = tts.create(phrase, voice="am_michael", speed=0.95, lang="en-us")
+    sf.write(f"/tmp/{filename}.wav", samples, rate, subtype="PCM_16")
+    print(f"Generated Kokoro male voice: {phrase}")
+try:
+    tts.voices.close()
+except Exception:
+    pass
+PY
+for file in jab double-jab cross lead-hook rear-hook uppercut body-shot slip duck side-step diamond-step block; do
+  ffmpeg -y -loglevel error -i "/tmp/$file.wav" -af "highpass=f=85,lowpass=f=10000,loudnorm=I=-16:TP=-1.5:LRA=7" -codec:a libmp3lame -b:a 112k "audio/$file.mp3"
+done
 python3 - <<'PY'
 import math, wave, struct, subprocess
 sr=44100
