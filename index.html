@@ -501,7 +501,7 @@ function chooseEnglishVoice(){if(!('speechSynthesis'in window))return;const voic
 if('speechSynthesis'in window){chooseEnglishVoice();speechSynthesis.onvoiceschanged=chooseEnglishVoice;}
 function fallbackSpeak(p,done){if(!('speechSynthesis'in window)){done&&done();return;}try{const u=new SpeechSynthesisUtterance(AUDIO_LABELS[p]||p);u.lang='en-US';if(preferredEnglishVoice)u.voice=preferredEnglishVoice;u.rate=0.94;u.pitch=0.96;u.volume=1;let settled=false;const finish=()=>{if(settled)return;settled=true;done&&done();};u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){done&&done();}}
 function speak(text,done,options={}){audioQueue.push({parts:Array.isArray(text)?text:[text],done,gapMs:Number.isFinite(options.gapMs)?options.gapMs:audioGap()});if(!audioBusy)playQueue();}
-function gapAfterMove(parts,index,job){const current=String(parts[index]||''),previous=String(parts[index-1]||''),next=String(parts[index+1]||'');if(['Двойной джеб','Двойка','Двойной джеб-кросс'].includes(current))return 180;if(next===current&&STRIKES.includes(current))return 110;if(previous===current&&STRIKES.includes(current))return job.gapMs;return job.gapMs;}
+function gapAfterMove(parts,index,job){return Math.max(0,Number(job.gapMs)||0);}
 function clearSpeaking(){const visual=$('combo');if(visual)Array.from(visual.children).forEach(node=>node.classList.remove('speaking'));}
 function playQueue(){
  if(audioBusy)return;
