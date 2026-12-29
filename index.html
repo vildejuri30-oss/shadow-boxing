@@ -360,7 +360,6 @@ function selfTest(){
  return {tested,invalid,repeat,rule};
 }
 window.ShadowBoxing={generateCombo,selfTest};
-function populateVoices(){if(!('speechSynthesis'in window))return;const select=$('voiceSelect');const saved=(()=>{try{return JSON.parse(localStorage.getItem('shadowBoxingSettings')||'{}').voice||'default';}catch(e){return 'default';}})();const voices=speechSynthesis.getVoices().filter(v=>/^ru([_-]|$)/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));select.innerHTML='<option value="default">Системный голос iPhone</option>';voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' · '+v.lang;select.appendChild(o);});if(voices.some(v=>v.name===saved))select.value=saved;else select.value='default';}
 function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');}
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function audioReady(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}catch(e){return null;}}
