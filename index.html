@@ -314,6 +314,8 @@ function generateCombo(config,state={}){
  if(strikes.length===1&&defs.length&&combo.length<2)combo.push(rand(defs));
  if(combo.length<2&&defs.length)combo.push(rand(defs));
  if(!combo.length&&hasDouble)combo.push('Двойной джеб');
+ // A body-only setup is valid; do not silently generate an empty combination.
+ if(!combo.length&&strikes.includes('По корпусу'))combo.push('По корпусу');
  // No duplicate consecutive combo.
  if(state.lastCombo&&combo.join('|')===state.lastCombo){
   const idx=combo.findIndex(x=>defs.some(d=>d!==x));
@@ -348,7 +350,7 @@ function countPunches(combo){return combo.reduce((n,x)=>n+(x==='Двойной �
 function validateCombo(combo,cfg,last){
  const allowed=new Set([...cfg.strikes,...cfg.defenses]);
  if(combo.some(x=>!allowed.has(x)))return 'выключенный элемент';
- if(combo[0]==='По корпусу')return 'корпус первым';
+ if(combo[0]==='По корпусу'&&cfg.strikes.some(x=>x!=='По корпусу'))return 'корпус первым';
  if(last&&combo.join('|')===last)return 'повтор подряд';
  for(let i=2;i<combo.length;i++)if(combo[i]===combo[i-1]&&combo[i]===combo[i-2]&&STRIKES.includes(combo[i]))return 'три одинаковых удара';
  if(combo.includes('Двойной джеб')&&combo[0]!=='Двойной джеб')return 'двойной джеб не в начале';
