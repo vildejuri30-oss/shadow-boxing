@@ -198,7 +198,7 @@ function renderChips(){
  $('strikes').innerHTML=''; $('defenses').innerHTML='';
  [...STRIKES,...DEFENSES].forEach(name=>{
   const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=name;b.dataset.name=name;
-  b.addEventListener('click',()=>{if(selected.has(name))selected.delete(name);else selected.add(name);b.classList.toggle('on',selected.has(name));save();});
+  b.addEventListener('click',()=>{if(selected.has(name))selected.delete(name);else selected.add(name);b.classList.toggle('on',selected.has(name));updateLibraryCount();saveAll();});
   (STRIKES.includes(name)?$('strikes'):$('defenses')).appendChild(b);
  });
 }
@@ -217,9 +217,20 @@ function selectedComboParts(check){
 function renderSelectedRotation(){
  const root=$('selectedRotation'),count=$('rotationCount');if(!root)return;
  const chosen=[...document.querySelectorAll('.library-combo:checked,.custom-combo-check:checked')];
- if(count)count.textContent=chosen.length+' связ'+(chosen.length===1?'ка':chosen.length<5?'ки':'ок');
+ const selectedStrikes=STRIKES.filter(name=>selected.has(name));
+ const total=chosen.length+selectedStrikes.length;
+ if(count)count.textContent=total+' элем'+(total===1?'ент':total<5?'ента':'ентов');
  root.innerHTML='';
- if(!chosen.length){const empty=document.createElement('div');empty.className='rotation-empty';empty.textContent='Пока ничего не выбрано. Отметь комбинации в каталоге ниже.';root.appendChild(empty);renderRotationEditor();return;}
+ if(!total){const empty=document.createElement('div');empty.className='rotation-empty';empty.textContent='Пока ничего не выбрано. Отметь удары выше или комбинации в каталоге ниже.';root.appendChild(empty);renderRotationEditor();return;}
+ selectedStrikes.forEach(strike=>{
+  const item=document.createElement('div');item.className='rotation-item';
+  const main=document.createElement('div');main.className='rotation-main';
+  const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(strike,$('stance').value);
+  const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(strike,$('stance').value)+' · отдельный удар';
+  const actions=document.createElement('div');actions.className='rotation-actions';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.addEventListener('click',()=>{selected.delete(strike);updateChips();saveAll();});
+  actions.append(remove);main.append(name,code);item.append(main,actions);root.appendChild(item);
+ });
  chosen.forEach(check=>{
   const card=check.closest('.combo-card'),parts=selectedComboParts(check);
   const item=document.createElement('div');item.className='rotation-item';
@@ -367,7 +378,8 @@ function displayName(name,stance){if(name==='Хук слева')return stance===
 function generateCombo(config,state={}){
  if(config.comboMode==='library'){
   const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean)
-   .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));
+   .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts))
+   .concat((config.strikes||[]).map(strike=>[strike]));
   if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');
   const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[]});
   if(signature!==libraryPoolSignature||!libraryDeck.length){
@@ -578,7 +590,7 @@ $("clearAllCombos").addEventListener("click",()=>{document.querySelectorAll(".li
 $('addComboElement').addEventListener('click',addBuilderElement);$('undoComboElement').addEventListener('click',()=>{builderCombo.pop();updateBuilderPreview();});$('clearComboBuilder').addEventListener('click',()=>{builderCombo=[];updateBuilderPreview();});$('saveCustomCombo').addEventListener('click',saveBuilderCombo);$('cancelEditCombo').addEventListener('click',resetComboEditor);$('exportCustomCombos').addEventListener('click',exportCustomCombos);$('importCustomCombos').addEventListener('click',()=>$('importComboFile').click());$('importComboFile').addEventListener('change',e=>importCustomCombos(e.target.files&&e.target.files[0]));
 $('comboMode').addEventListener('change',saveAll);
 $('comboSearch').addEventListener('input',filterComboCatalog);
-$('addCombosToWorkout').addEventListener('click',()=>{const chosen=document.querySelectorAll('.library-combo:checked,.custom-combo-check:checked').length;if(!chosen){$('libraryCount').textContent='Сначала отметь хотя бы одну комбинацию.';return;}$('comboMode').value='library';saveAll();showScreen('setup');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='setup'));$('setupError').textContent='Добавлено комбинаций: '+chosen+'. Настрой раунды и нажми «Начать тренировку».';window.scrollTo({top:0,behavior:'smooth'});});
+$('addCombosToWorkout').addEventListener('click',()=>{const combos=document.querySelectorAll('.library-combo:checked,.custom-combo-check:checked').length;const strikes=STRIKES.filter(name=>selected.has(name)).length;const chosen=combos+strikes;if(!chosen){$('libraryCount').textContent='Сначала выбери удары или комбинации.';return;}$('comboMode').value='library';saveAll();showScreen('setup');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='setup'));$('setupError').textContent='Подтверждено элементов: '+chosen+' (удары: '+strikes+', связки: '+combos+'). Настрой раунды и нажми «Начать тренировку».';window.scrollTo({top:0,behavior:'smooth'});});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{showScreen(b.dataset.tab);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===b.dataset.tab));}));
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
 $('difficulty').addEventListener('input',()=>{$('difficultyVal').textContent=$('difficulty').value;save();});
