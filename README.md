@@ -1,19 +1,30 @@
 # Shadow Boxing
 
-Mobile-first boxing round timer and combination generator.
+Mobile-first shadow-boxing timer and combination trainer, optimized for iPhone Safari and Home Screen installation.
 
 ## iPhone installation
-1. Open the published HTTPS GitHub Pages URL in Safari.
+1. Open https://vildejuri30-oss.github.io/shadow-boxing/ in Safari.
 2. Tap Share → Add to Home Screen → Add.
-3. Launch it from the new home-screen icon.
+3. Launch the app from the new Home Screen icon.
+4. Keep the screen awake during a session; the app requests the Screen Wake Lock where iOS supports it.
 
-The app shell is cached by a Service Worker after the first visit. Settings are stored in localStorage.
+## Training features
+- Configurable rounds, round duration, rest duration, and 2- or 3-second combination pace.
+- Random combinations or a selected library of standard and custom combinations.
+- Orthodox and southpaw display naming.
+- Built-in combo presets, custom combo builder, editing, reordering, deletion, and JSON import/export.
+- Session counters for rounds, combinations, punches, and duration.
+- Pause, resume, stop, and skip-rest controls.
+- Light and dark themes; settings and custom combinations are stored locally on the device.
 
-## Voice
-Tiny Vanya M1 neural voice is **not included yet**. The current build uses the iPhone's built-in Russian speech synthesis where available. M1 integration needs a browser-compatible ONNX runtime, phonemizer, and on-device Safari testing.
+## Audio
+- Boxing commands use separate English MP3 clips generated with Kokoro-82M ONNX, male voice `am_michael`.
+- Round bell, rest start, rest warning, countdown, rest end, and workout finish use separate MP3 sound cues.
+- Browser speech synthesis and Web Audio are fallbacks if an audio file cannot play.
+- The sound-check section lets you test voice commands and round signals before training.
+
+## Offline support
+The service worker caches the app shell and all 18 audio files. Open the published app once while online so the cache can be installed. A new app release increments the cache version so the next launch refreshes cached assets.
 
 ## Deployment
-GitHub Actions deploys the root directory to GitHub Pages on every push to main.
-
-
-Last deployment workflow adjustment: 2026-12-28T19:18:49.240Z.
+GitHub Actions deploys the root directory to GitHub Pages on every push to `main`.
