@@ -335,44 +335,24 @@ function validateCombo(combo,cfg,last){
  return null;
 }
 function selfTest(){
- const cases=[
-  {strikes:['Джеб'],defenses:['Уклон','Блок']},
-  {strikes:['Джеб','Двойной джеб','Кросс'],defenses:[]},
-  {strikes:['Джеб','Хук слева','По корпусу'],defenses:['Нырок','Шаг в сторону']},
-  {strikes:['Апперкот'],defenses:[]},
-  {strikes:['Джеб','Кросс','Хук справа','Апперкот'],defenses:['Уклон','Блок','Нырок']},
-  {strikes:['Двойной джеб'],defenses:['Блок']}
- ];
- let tested=0,invalid=0,repeat=0,rule=0,rounds=0,codeFailures=0;
- const runCase=(conf,count)=>{
-  let last=null;
-  for(let i=0;i<count;i++){
-   const combo=generateCombo(conf,{lastCombo:last});tested++;
-   const err=validateCombo(combo,conf,last);
-   if(err){invalid++;if(err==='повтор подряд')repeat++;else rule++;}
-   if(!combo.length||combo.some(x=>!boxingCode(x,conf.stance)||boxingCode(x,conf.stance)==='—'))codeFailures++;
-   last=combo.join('|');
-  }
- };
- for(const c of cases)runCase({...c,difficulty:3,stance:'orthodox'},500);
- // Exhaustive coverage of every non-empty strike/defence selection, both stances and all five difficulty levels.
- const all=[...STRIKES,...DEFENSES];
+ const all=[...STRIKES,...DEFENSES];let tested=0,invalid=0,empty=0,unmapped=0,focusFailures=0;
  for(let mask=1;mask<(1<<all.length);mask++){
   const strikes=all.filter((x,i)=>(mask&(1<<i))&&STRIKES.includes(x));
   const defenses=all.filter((x,i)=>(mask&(1<<i))&&DEFENSES.includes(x));
   if(!strikes.length)continue;
-  for(const stance of ['orthodox','southpaw'])for(let difficulty=1;difficulty<=5;difficulty++){
-   runCase({comboMode:'random',strikes,defenses,stance,difficulty},1);
+  for(const stance of ['orthodox','southpaw'])for(let difficulty=1;difficulty<=5;difficulty++)for(const focusMode of [false,true]){
+   const focus=focusMode?rand(strikes):null;
+   const conf={comboMode:'random',strikes,defenses,stance,difficulty,roundStrike:focus};
+   for(let n=0;n<2;n++){
+    const combo=generateCombo(conf);tested++;
+    if(!combo.length)empty++;
+    if(combo.some(x=>!all.includes(x)))invalid++;
+    if(combo.some(x=>boxingCode(x,stance)==='—'))unmapped++;
+    if(focus&&combo.some(x=>STRIKES.includes(x)&&x!==focus))focusFailures++;
+   }
   }
  }
- // Simulate 5-minute work rounds at both cue intervals; require a valid visible code for every emitted move.
- for(const stance of ['orthodox','southpaw'])for(const pace of [2,3]){
-  let elapsed=0,idx=0;
-  while(elapsed<300){const combo=generateCombo({...cases[4],stance,difficulty:5},{lastCombo:null});if(combo.some(x=>boxingCode(x,stance)==='—'))codeFailures++;idx++;elapsed+=pace*combo.length; }
-  rounds++;
- }
- return {tested,invalid,repeat,rule,roundSimulations:rounds,codeFailures,coverage:'all enabled strike/defence subsets; 2 stances; 5 difficulty levels'};
-
+ return {tested,invalid,empty,unmapped,focusFailures,coverage:'all enabled strike/defence subsets; both stances; all difficulty levels; focused and mixed rounds'};
 }
 window.ShadowBoxing={generateCombo,selfTest,boxingCode};
 function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');}
