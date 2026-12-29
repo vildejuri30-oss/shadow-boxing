@@ -518,7 +518,7 @@ function gapAfterMove(parts,index,job){return index<parts.length-1?Math.max(0,Nu
 function advanceAudio(next,delay){audioGapResume=next;const ms=Math.max(0,Number(delay)||0);if(audioPaused)return;if(audioGapTimer)clearTimeout(audioGapTimer);audioGapDue=Date.now()+ms;audioGapTimer=setTimeout(()=>{audioGapTimer=null;audioGapResume=null;if(!audioPaused)next();},ms);}
 function clearSpeaking(){const visual=$('combo');if(visual)Array.from(visual.children).forEach(node=>node.classList.remove('speaking'));}
 function playQueue(){
- if(audioBusy)return;
+ if(audioPaused||audioBusy)return;
  if(!audioQueue.length){activeAudio=null;clearSpeaking();return;}
  audioBusy=true;
  const job=audioQueue.shift();let i=0;
@@ -558,8 +558,8 @@ function playQueue(){
  }
  next();
 }
-function pauseAudioQueue(){audioPaused=true;if(audioGapTimer){clearTimeout(audioGapTimer);audioGapTimer=null;}try{if(activeAudio)activeAudio.pause();if('speechSynthesis'in window)speechSynthesis.pause();}catch(e){}}
-function resumeAudioQueue(){audioPaused=false;try{if(activeAudio)activeAudio.play().catch(()=>{});if('speechSynthesis'in window)speechSynthesis.resume();}catch(e){}if(audioGapResume&&!audioGapTimer){const next=audioGapResume;const remaining=Math.max(0,audioGapDue-Date.now());audioGapResume=null;advanceAudio(next,remaining);}}
+function pauseAudioQueue(){audioPaused=true;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(audioGapTimer){clearTimeout(audioGapTimer);audioGapTimer=null;}try{if(activeAudio)activeAudio.pause();if('speechSynthesis'in window)speechSynthesis.pause();}catch(e){}}
+function resumeAudioQueue(){audioPaused=false;try{if(activeAudio)activeAudio.play().catch(()=>{});if('speechSynthesis'in window)speechSynthesis.resume();}catch(e){}if(audioGapResume&&!audioGapTimer){const next=audioGapResume;const remaining=Math.max(0,audioGapDue-Date.now());audioGapResume=null;advanceAudio(next,remaining);}if(!audioBusy)playQueue();}
 function stopAudioQueue(){audioPaused=false;audioGapResume=null;if(audioGapTimer){clearTimeout(audioGapTimer);audioGapTimer=null;}audioQueue=[];audioBusy=false;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(activeAudio){activeAudio.onended=activeAudio.onerror=activeAudio.onabort=null;try{activeAudio.pause();activeAudio.currentTime=0;}catch(e){}activeAudio=null;}try{voiceAudio.onended=voiceAudio.onerror=voiceAudio.onabort=null;voiceAudio.pause();voiceAudio.currentTime=0;}catch(e){}if('speechSynthesis'in window)speechSynthesis.cancel();clearSpeaking();}
 function makeNext(){engine.current=generateCombo(cfg,{lastCombo:session.lastCombo});session.lastCombo=engine.current.join('|');engine.next=generateCombo(cfg,{lastCombo:session.lastCombo});}
 function boxingCode(name,stance){
