@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p audio
-make_voice(){ local file="$1" phrase="$2"; espeak -v en-us+f3 -s 148 -p 38 -a 185 -g 2 -w "/tmp/$file.wav" "$phrase"; ffmpeg -y -loglevel error -i "/tmp/$file.wav" -af "highpass=f=100,lowpass=f=8500,acompressor=threshold=-20dB:ratio=2:attack=10:release=100,loudnorm=I=-16:TP=-1.5:LRA=7" -codec:a libmp3lame -b:a 96k "audio/$file.mp3"; }
+make_voice(){ local file="$1" phrase="$2"; espeak -v en-us+m3 -s 145 -p 28 -a 185 -g 2 -w "/tmp/$file.wav" "$phrase"; ffmpeg -y -loglevel error -i "/tmp/$file.wav" -af "highpass=f=100,lowpass=f=8500,acompressor=threshold=-20dB:ratio=2:attack=10:release=100,loudnorm=I=-16:TP=-1.5:LRA=7" -codec:a libmp3lame -b:a 96k "audio/$file.mp3"; }
 make_voice jab "Jab"
 make_voice double-jab "Double jab"
 make_voice cross "Cross"
