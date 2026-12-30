@@ -92,6 +92,19 @@ for (let t = 0; t < 60; t++) {
   if (!combo.length) empty++;
   if (combo.some(x => !ALL.includes(x))) invalid++;
 }
+// Rotation order: library mode must walk the pool in the set order
+// (defenses, strikes, library combos, custom combos) and cycle — no shuffle.
+let rotationFailures = 0;
+{
+  const cfgR = { comboMode: "library", selectedCombos: [0, 1, 2], selectedCustomCombos: [], strikes: ["Джеб"], defenses: ["Блок"] };
+  const expect = [["Блок"], ["Джеб"], COMBO_LIBRARY[0], COMBO_LIBRARY[1], COMBO_LIBRARY[2], ["Блок"], ["Джеб"]];
+  let last = null;
+  for (const exp of expect) {
+    const combo = generateCombo(cfgR, { lastCombo: last });
+    if (combo.join("|") !== exp.join("|")) rotationFailures++;
+    last = combo.join("|");
+  }
+}
 // Closing rule (coach standard): with defenses selected, every generated
 // combo ends with a guard move, then an exit step; chained generation in a
 // live session must not repeat the previous combo when alternatives exist.
@@ -131,9 +144,9 @@ for (const p of PROGRAMS) {
     if (!(r.roundSeconds > 0)) programFailures++;
   }
 }
-const result = { tested, invalid, empty, unmapped, focusFailures, openerFailures, chained, closerFailures, repeatFailures, programFailures };
+const result = { tested, invalid, empty, unmapped, focusFailures, openerFailures, rotationFailures, chained, closerFailures, repeatFailures, programFailures };
 console.log(JSON.stringify(result));
-if (invalid || empty || unmapped || focusFailures || openerFailures || closerFailures || repeatFailures || programFailures) process.exit(3);
+if (invalid || empty || unmapped || focusFailures || openerFailures || rotationFailures || closerFailures || repeatFailures || programFailures) process.exit(3);
 `;
   const driverPath = join(tmp, "gen-test.cjs");
   writeFileSync(driverPath, driver);
