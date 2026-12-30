@@ -449,6 +449,12 @@ function generateCombo(config,state={}){
   if(signature!==libraryPoolSignature||!libraryDeck.length){
    libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);
   }
+  if(state.peek){
+   // Preview only: show what plays next without consuming the deck slot.
+   let idx=libraryDeck[0];
+   if(pool.length>1&&state.lastCombo&&pool[idx].join('|')===state.lastCombo&&libraryDeck.length>1)idx=libraryDeck[1];
+   return pool[idx].slice();
+  }
   let idx=libraryDeck.shift();
   if(pool.length>1&&state.lastCombo&&pool[idx].join('|')===state.lastCombo){
    libraryDeck.push(idx);idx=libraryDeck.shift();
@@ -644,7 +650,14 @@ function playQueue(){
 function pauseAudioQueue(){audioPaused=true;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(audioGapTimer){clearTimeout(audioGapTimer);audioGapTimer=null;}try{if(activeAudio)activeAudio.pause();if('speechSynthesis'in window)speechSynthesis.pause();}catch(e){}}
 function resumeAudioQueue(){audioPaused=false;try{if(activeAudio)activeAudio.play().catch(()=>{});if('speechSynthesis'in window)speechSynthesis.resume();}catch(e){}if(audioGapResume&&!audioGapTimer){const next=audioGapResume;const remaining=Math.max(0,audioGapDue-Date.now());audioGapResume=null;advanceAudio(next,remaining);}if(!audioBusy)playQueue();}
 function stopAudioQueue(){audioRunId++;audioPaused=false;audioGapResume=null;if(audioGapTimer){clearTimeout(audioGapTimer);audioGapTimer=null;}audioQueue=[];audioBusy=false;if(audioQueueTimer){clearTimeout(audioQueueTimer);audioQueueTimer=null;}if(activeAudio){activeAudio.onended=activeAudio.onerror=activeAudio.onabort=null;try{activeAudio.pause();activeAudio.currentTime=0;}catch(e){}activeAudio=null;}try{voiceAudio.onended=voiceAudio.onerror=voiceAudio.onabort=null;voiceAudio.pause();voiceAudio.currentTime=0;}catch(e){}if('speechSynthesis'in window)speechSynthesis.cancel();clearSpeaking();}
-function makeNext(){engine.current=generateCombo(cfg,{lastCombo:session.lastCombo});session.lastCombo=engine.current.join('|');engine.next=generateCombo(cfg,{lastCombo:session.lastCombo});}
+function makeNext(){
+ // The "next" preview is a peek: generating it never consumes a rotation
+ // slot, so the played order is exactly the set order and the preview
+ // always matches the combo that plays next.
+ engine.current=generateCombo(cfg,{lastCombo:session.lastCombo});
+ session.lastCombo=engine.current.join('|');
+ engine.next=generateCombo(cfg,{lastCombo:session.lastCombo,peek:true});
+}
 function boxingCode(name,stance){
  name=canonicalAction(name);
  const codes={'Джеб':'1','Двойной джеб':'1–1','Кросс':'2','Двойка':'1–2','Хук слева':stance==='southpaw'?'4':'3','Хук справа':stance==='southpaw'?'3':'4','Апперкот':'5','Двойной джеб-кросс':'1–1–2','По корпусу левый':'B-L','По корпусу правый':'B-R','Уклон':'SLIP','Нырок':'ROLL','Шаг в сторону':'STEP','Diamond Step':'DIAMOND','Блок':'BLOCK'};
@@ -663,7 +676,7 @@ function renderCombo(combo){
 }
 function updateStats(){$('punchCount').textContent=session.punches;$('comboCount').textContent=session.combos;}
 function progress(){ $('progress').innerHTML='';for(let i=1;i<=cfg.rounds;i++){const s=document.createElement('span');if(i<=session.completed)s.className='done';$('progress').appendChild(s);} }
-function showRound(){if(cfg.programRounds){const pr=cfg.programRounds[session.round-1];if(pr){cfg.strikes=pr.strikes.slice();cfg.defenses=pr.defenses.slice();cfg.difficulty=pr.difficulty;cfg.comboInterval=pr.comboInterval;cfg.roundSeconds=pr.roundSeconds;cfg.roundTheme=pr.theme;}}session.phase='work';session.remaining=cfg.roundSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;cfg.roundStrike=cfg.comboMode==='library'?null:rand(cfg.strikes.filter(x=>x!=='Двойной джеб').length?cfg.strikes.filter(x=>x!=='Двойной джеб'):cfg.strikes);$('roundLabel').textContent=`Раунд ${session.round} из ${cfg.rounds}${cfg.roundTheme?' · '+cfg.roundTheme:''}`;$('phase').textContent=cfg.roundStrike?'РАБОТА · '+boxingCode(cfg.roundStrike,cfg.stance):'РАБОТА';progress();makeNext();renderCombo(engine.current);$('timer').textContent=fmt(session.remaining);gong(()=>{if(session.phase==='work'&&!session.paused)speakCurrentCombo(scheduleNextCombo);});}
+function showRound(){if(cfg.programRounds){const pr=cfg.programRounds[session.round-1];if(pr){cfg.strikes=pr.strikes.slice();cfg.defenses=pr.defenses.slice();cfg.difficulty=pr.difficulty;cfg.comboInterval=pr.comboInterval;cfg.roundSeconds=pr.roundSeconds;cfg.roundTheme=pr.theme;}}session.phase='work';session.remaining=cfg.roundSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;cfg.roundStrike=cfg.comboMode==='library'?null:rand(cfg.strikes.filter(x=>x!=='Двойной джеб').length?cfg.strikes.filter(x=>x!=='Двойной джеб'):cfg.strikes);$('roundLabel').textContent=`Раунд ${session.round} из ${cfg.rounds}${cfg.roundTheme?' · '+cfg.roundTheme:''}`;$('phase').textContent=cfg.roundStrike?'РАБОТА · '+boxingCode(cfg.roundStrike,cfg.stance):'РАБОТА';progress();engine.next=[];makeNext();renderCombo(engine.current);$('timer').textContent=fmt(session.remaining);gong(()=>{if(session.phase==='work'&&!session.paused)speakCurrentCombo(scheduleNextCombo);});}
 function creditCurrent(){if(!engine.credited){session.punches+=countPunches(engine.current);session.combos++;engine.credited=true;updateStats();}}
 function scheduleNextCombo(){clearTimeout(comboTimerId);if(session.phase==='work'&&!session.paused)comboTimerId=setTimeout(nextCombo,paceSeconds()*1000);}
 function nextCombo(){if(session.phase!=='work'||session.paused)return;creditCurrent();makeNext();engine.credited=false;renderCombo(engine.current);speakCurrentCombo(scheduleNextCombo);}
