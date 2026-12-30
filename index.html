@@ -467,10 +467,13 @@ function generateCombo(config,state={}){
  const combo=[];
  // A round can focus on one punch: repeat it deliberately throughout the round.
  if(focus){
+  // A selected double jab is the entry: it opens the combo even in a focus round.
+  if(strikes.includes('Двойной джеб'))combo.push('Двойной джеб');
   const repeats=Math.max(2,Math.min(5,target));
   for(let i=0;i<repeats;i++)combo.push(focus);
  }else{
-  if(strikes.includes('Двойной джеб')&&Math.random()<0.25)combo.push('Двойной джеб');
+  // Coach order: a selected double jab always opens the combo (it is the entry punch).
+  if(strikes.includes('Двойной джеб'))combo.push('Двойной джеб');
   while(combo.length<target){
    let choices=available.filter(x=>x!=='Двойной джеб');
    if(!choices.length)choices=strikes.slice();
