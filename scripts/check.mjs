@@ -65,6 +65,15 @@ try {
     else if (inline[i] === "}" && --depth === 0) { bcEnd = i + 1; break; }
   }
   segment += "\n" + inline.slice(bcStart, bcEnd);
+  const mnStart = inline.indexOf("function makeNext(");
+  if (mnStart < 0) throw new Error("makeNext not found");
+  depth = 0;
+  let mnEnd = -1;
+  for (let i = inline.indexOf("{", mnStart); i < inline.length; i++) {
+    if (inline[i] === "{") depth++;
+    else if (inline[i] === "}" && --depth === 0) { mnEnd = i + 1; break; }
+  }
+  segment += "\n" + inline.slice(mnStart, mnEnd);
   const driver = `
 globalThis.window = {};
 ${segment}
@@ -115,6 +124,22 @@ let rotationFailures = 0;
     const combo = generateCombo(cfgS, { lastCombo: last });
     if (combo.join("|") !== exp.join("|")) rotationFailures++;
     last = combo.join("|");
+  }
+}
+// Workout flow: the previewed "next" combo must become the next played one.
+// Simulates makeNext() over the user's rotation [Кросс, Двойной джеб, Апперкот]:
+// played order must equal the set order, cycling, with no skipped elements.
+{
+  cfg = { comboMode: "library", selectedCombos: [], selectedCustomCombos: [], strikes: ["Кросс", "Двойной джеб", "Апперкот"], defenses: [], selectionOrder: ["Кросс", "Двойной джеб", "Апперкот"] };
+  session = { lastCombo: null };
+  engine = { current: [], next: [] };
+  const expectPlay = ["Кросс", "Двойной джеб", "Апперкот", "Кросс", "Двойной джеб", "Апперкот"];
+  let previewed = null;
+  for (const exp of expectPlay) {
+    makeNext();
+    if (previewed !== null && engine.current.join("|") !== previewed) rotationFailures++;
+    if (engine.current.join("|") !== exp) rotationFailures++;
+    previewed = engine.next.join("|");
   }
 }
 // Closing rule (coach standard): with defenses selected, every generated
