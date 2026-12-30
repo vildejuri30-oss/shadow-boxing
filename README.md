@@ -1,1 +1,36 @@
-IyBTaGFkb3cgQm94aW5nCgpNb2JpbGUtZmlyc3Qgc2hhZG93LWJveGluZyB0aW1lciBhbmQgY29tYmluYXRpb24gdHJhaW5lciwgb3B0aW1pemVkIGZvciBpUGhvbmUgU2FmYXJpIGFuZCBIb21lIFNjcmVlbiBpbnN0YWxsYXRpb24uCgojIyBpUGhvbmUgaW5zdGFsbGF0aW9uCjEuIE9wZW4gaHR0cHM6Ly92aWxkZWp1cmkzMC1vc3MuZ2l0aHViLmlvL3NoYWRvdy1ib3hpbmcvIGluIFNhZmFyaS4KMi4gVGFwIFNoYXJlIOKGkiBBZGQgdG8gSG9tZSBTY3JlZW4g4oaSIEFkZC4KMy4gTGF1bmNoIHRoZSBhcHAgZnJvbSB0aGUgbmV3IEhvbWUgU2NyZWVuIGljb24uCjQuIEtlZXAgdGhlIHNjcmVlbiBhd2FrZSBkdXJpbmcgYSBzZXNzaW9uOyB0aGUgYXBwIHJlcXVlc3RzIHRoZSBTY3JlZW4gV2FrZSBMb2NrIHdoZXJlIGlPUyBzdXBwb3J0cyBpdC4KCiMjIFRyYWluaW5nIGZlYXR1cmVzCi0gQ29uZmlndXJhYmxlIHJvdW5kcywgcm91bmQgZHVyYXRpb24sIHJlc3QgZHVyYXRpb24sIGFuZCAyLSBvciAzLXNlY29uZCBjb21iaW5hdGlvbiBwYWNlLgotIFJhbmRvbSBjb21iaW5hdGlvbnMgb3IgYSBzZWxlY3RlZCBsaWJyYXJ5IG9mIHN0YW5kYXJkIGFuZCBjdXN0b20gY29tYmluYXRpb25zLgotIE9ydGhvZG94IGFuZCBzb3V0aHBhdyBkaXNwbGF5IG5hbWluZy4KLSBCdWlsdC1pbiBjb21ibyBwcmVzZXRzLCBjdXN0b20gY29tYm8gYnVpbGRlciwgZWRpdGluZywgcmVvcmRlcmluZywgZGVsZXRpb24sIGFuZCBKU09OIGltcG9ydC9leHBvcnQuCi0gU2Vzc2lvbiBjb3VudGVycyBmb3Igcm91bmRzLCBjb21iaW5hdGlvbnMsIHB1bmNoZXMsIGFuZCBkdXJhdGlvbi4KLSBQYXVzZSwgcmVzdW1lLCBzdG9wLCBhbmQgc2tpcC1yZXN0IGNvbnRyb2xzLgotIExpZ2h0IGFuZCBkYXJrIHRoZW1lczsgc2V0dGluZ3MgYW5kIGN1c3RvbSBjb21iaW5hdGlvbnMgYXJlIHN0b3JlZCBsb2NhbGx5IG9uIHRoZSBkZXZpY2UuCgojIyBBdWRpbwotIEJveGluZyBjb21tYW5kcyB1c2Ugc2VwYXJhdGUgRW5nbGlzaCBNUDMgY2xpcHMgZ2VuZXJhdGVkIHdpdGggS29rb3JvLTgyTSBPTk5YLCBtYWxlIHZvaWNlIGBhbV9taWNoYWVsYC4KLSBSb3VuZCBiZWxsLCByZXN0IHN0YXJ0LCByZXN0IHdhcm5pbmcsIGNvdW50ZG93biwgcmVzdCBlbmQsIGFuZCB3b3Jrb3V0IGZpbmlzaCB1c2Ugc2VwYXJhdGUgTVAzIHNvdW5kIGN1ZXMuCi0gQnJvd3NlciBzcGVlY2ggc3ludGhlc2lzIGFuZCBXZWIgQXVkaW8gYXJlIGZhbGxiYWNrcyBpZiBhbiBhdWRpbyBmaWxlIGNhbm5vdCBwbGF5LgotIFRoZSBzb3VuZC1jaGVjayBzZWN0aW9uIGxldHMgeW91IHRlc3Qgdm9pY2UgY29tbWFuZHMgYW5kIHJvdW5kIHNpZ25hbHMgYmVmb3JlIHRyYWluaW5nLgoKIyMgT2ZmbGluZSBzdXBwb3J0ClRoZSBzZXJ2aWNlIHdvcmtlciBjYWNoZXMgdGhlIGFwcCBzaGVsbCBhbmQgZXZlcnkgYXVkaW8gZmlsZSBsaXN0ZWQgaW4gYGF1ZGlvL21hbmlmZXN0Lmpzb25gLiBPcGVuIHRoZSBwdWJsaXNoZWQgYXBwIG9uY2Ugd2hpbGUgb25saW5lIHNvIHRoZSBjYWNoZSBjYW4gYmUgaW5zdGFsbGVkLiBBIG5ldyBhcHAgcmVsZWFzZSBpbmNyZW1lbnRzIHRoZSBjYWNoZSB2ZXJzaW9uIHNvIHRoZSBuZXh0IGxhdW5jaCByZWZyZXNoZXMgY2FjaGVkIGFzc2V0cy4KCiMjIERlcGxveW1lbnQKR2l0SHViIEFjdGlvbnMgZGVwbG95cyB0aGUgcm9vdCBkaXJlY3RvcnkgdG8gR2l0SHViIFBhZ2VzIG9uIGV2ZXJ5IHB1c2ggdG8gYG1haW5gLCBidXQgb25seSBhZnRlciB0aGUgcmVwb3NpdG9yeSBjaGVja3MgcGFzcyAoYG5vZGUgc2NyaXB0cy9jaGVjay5tanNgOiBKUyBzeW50YXgsIGF1ZGlvIG1hbmlmZXN0IGNvbnNpc3RlbmN5LCBhbmQgYSBnZW5lcmF0b3Igc21va2UgdGVzdCkuIEEgcmVkIGNoZWNrIGJsb2NrcyB0aGUgZGVwbG95IOKAlCBmaXggdGhlIHJlcG9ydGVkIGNhdXNlIGluc3RlYWQgb2YgYnlwYXNzaW5nIHRoZSBjaGVjay4KCiMjIFJ1bGVzIGZvciBlZGl0b3JzIChodW1hbiBvciBBSSkKLSBgYXVkaW8vbWFuaWZlc3QuanNvbmAgaXMgdGhlIHNpbmdsZSBzb3VyY2Ugb2YgdHJ1dGggZm9yIHRoZSBhdWRpbyBmaWxlIGxpc3QuIEFkZGluZyBhIGNsaXAgbWVhbnM6IGdlbmVyYXRlIHRoZSBNUDMgaW50byBgYXVkaW8vYCBhbmQgYWRkIG9uZSBsaW5lIHRvIHRoZSBtYW5pZmVzdCdzIGBmaWxlc2AgbWFwLiBEbyBub3QgaGFyZGNvZGUgYXVkaW8gZmlsZW5hbWVzIGluIGBzdy5qc2Ag4oCUIHRoZSBzZXJ2aWNlIHdvcmtlciByZWFkcyB0aGUgbWFuaWZlc3QgYXQgaW5zdGFsbCB0aW1lLgotIElmIHlvdSBjaGFuZ2UgdGhlIGFwcCBzaGVsbCAoYGluZGV4Lmh0bWxgLCBgc3cuanNgLCBgbWFuaWZlc3Qud2VibWFuaWZlc3RgLCBgaWNvbi5zdmdgKSwgaW5jcmVtZW50IHRoZSBjYWNoZSB2ZXJzaW9uIGluIGBzdy5qc2AgKGBzaGFkb3ctYm94aW5nLXNoZWxsLXZOTmApLgotIEtlZXAgdGhlIGFwcCBhIHNpbmdsZSBgaW5kZXguaHRtbGAgd2l0aCBubyBidWlsZCBzdGVwIGFuZCBubyBleHRlcm5hbCBkZXBlbmRlbmNpZXMuCi0gVXNlciBkYXRhIChzZXR0aW5ncywgY3VzdG9tIGNvbWJpbmF0aW9ucywgaGlzdG9yeSwgdGhlbWUpIGxpdmVzIGluIGBsb2NhbFN0b3JhZ2VgIGtleXMgYHNoYWRvd0JveGluZ1NldHRpbmdzYCwgYHNoYWRvd0JveGluZ0hpc3RvcnlgLCBgc2hhZG93Qm94aW5nVGhlbWVgOyB0aGUgaW4tYXBwICLQktGB0LUg0LTQsNC90L3Ri9C1INC/0YDQuNC70L7QttC10L3QuNGPIiBwYW5lbCBleHBvcnRzIGFuZCByZXN0b3JlcyBhbGwgb2YgdGhlbSBhcyBvbmUgSlNPTiBmaWxlLiBEbyBub3QgcmVuYW1lIHRoZXNlIGtleXMgd2l0aG91dCBhIG1pZ3JhdGlvbiBpbiBgbG9hZCgpYC4K
+# Shadow Boxing
+
+Mobile-first shadow-boxing timer and combination trainer, optimized for iPhone Safari and Home Screen installation.
+
+## iPhone installation
+1. Open https://vildejuri30-oss.github.io/shadow-boxing/ in Safari.
+2. Tap Share → Add to Home Screen → Add.
+3. Launch the app from the new Home Screen icon.
+4. Keep the screen awake during a session; the app requests the Screen Wake Lock where iOS supports it.
+
+## Training features
+- Configurable rounds, round duration, rest duration, and 2- or 3-second combination pace.
+- Random combinations or a selected library of standard and custom combinations.
+- Orthodox and southpaw display naming.
+- Built-in combo presets, custom combo builder, editing, reordering, deletion, and JSON import/export.
+- Session counters for rounds, combinations, punches, and duration.
+- Pause, resume, stop, and skip-rest controls.
+- Light and dark themes; settings and custom combinations are stored locally on the device.
+
+## Audio
+- Boxing commands use separate English MP3 clips generated with Kokoro-82M ONNX, male voice `am_michael`.
+- Round bell, rest start, rest warning, countdown, rest end, and workout finish use separate MP3 sound cues.
+- Browser speech synthesis and Web Audio are fallbacks if an audio file cannot play.
+- The sound-check section lets you test voice commands and round signals before training.
+
+## Offline support
+The service worker caches the app shell and every audio file listed in `audio/manifest.json`. Open the published app once while online so the cache can be installed. A new app release increments the cache version so the next launch refreshes cached assets.
+
+## Deployment
+GitHub Actions deploys the root directory to GitHub Pages on every push to `main`, but only after the repository checks pass (`node scripts/check.mjs`: JS syntax, audio manifest consistency, and a generator smoke test). A red check blocks the deploy — fix the reported cause instead of bypassing the check.
+
+## Rules for editors (human or AI)
+- `audio/manifest.json` is the single source of truth for the audio file list. Adding a clip means: generate the MP3 into `audio/` and add one line to the manifest's `files` map. Do not hardcode audio filenames in `sw.js` — the service worker reads the manifest at install time.
+- If you change the app shell (`index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`), increment the cache version in `sw.js` (`shadow-boxing-shell-vNN`).
+- Keep the app a single `index.html` with no build step and no external dependencies.
+- User data (settings, custom combinations, history, theme) lives in `localStorage` keys `shadowBoxingSettings`, `shadowBoxingHistory`, `shadowBoxingTheme`; the in-app "Все данные приложения" panel exports and restores all of them as one JSON file. Do not rename these keys without a migration in `load()`.
