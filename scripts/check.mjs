@@ -69,7 +69,7 @@ try {
 globalThis.window = {};
 ${segment}
 const ALL = [...STRIKES, ...DEFENSES];
-let tested = 0, invalid = 0, empty = 0, unmapped = 0, focusFailures = 0;
+let tested = 0, invalid = 0, empty = 0, unmapped = 0, focusFailures = 0, openerFailures = 0;
 for (let t = 0; t < 400; t++) {
   const strikes = STRIKES.filter(() => Math.random() < 0.7);
   if (!strikes.length) strikes.push(STRIKES[t % STRIKES.length]);
@@ -82,7 +82,8 @@ for (let t = 0; t < 400; t++) {
   if (!combo.length) empty++;
   if (combo.some(x => !ALL.includes(x))) invalid++;
   if (combo.some(x => boxingCode(x, stance) === "—")) unmapped++;
-  if (focus && combo.some(x => STRIKES.includes(x) && x !== focus)) focusFailures++;
+  if (focus && combo.some((x, i) => STRIKES.includes(x) && x !== focus && !(i === 0 && x === "Двойной джеб"))) focusFailures++;
+  if (strikes.includes("Двойной джеб") && combo[0] !== "Двойной джеб") openerFailures++;
 }
 customCombos = [];
 for (let t = 0; t < 60; t++) {
@@ -130,9 +131,9 @@ for (const p of PROGRAMS) {
     if (!(r.roundSeconds > 0)) programFailures++;
   }
 }
-const result = { tested, invalid, empty, unmapped, focusFailures, chained, closerFailures, repeatFailures, programFailures };
+const result = { tested, invalid, empty, unmapped, focusFailures, openerFailures, chained, closerFailures, repeatFailures, programFailures };
 console.log(JSON.stringify(result));
-if (invalid || empty || unmapped || focusFailures || closerFailures || repeatFailures || programFailures) process.exit(3);
+if (invalid || empty || unmapped || focusFailures || openerFailures || closerFailures || repeatFailures || programFailures) process.exit(3);
 `;
   const driverPath = join(tmp, "gen-test.cjs");
   writeFileSync(driverPath, driver);
