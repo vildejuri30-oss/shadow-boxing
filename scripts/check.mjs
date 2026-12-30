@@ -91,9 +91,48 @@ for (let t = 0; t < 60; t++) {
   if (!combo.length) empty++;
   if (combo.some(x => !ALL.includes(x))) invalid++;
 }
-const result = { tested, invalid, empty, unmapped, focusFailures };
+// Closing rule (coach standard): with defenses selected, every generated
+// combo ends with a guard move, then an exit step; chained generation in a
+// live session must not repeat the previous combo when alternatives exist.
+const GUARD = ["Уклон", "Нырок", "Блок"], MOVE = ["Шаг в сторону", "Diamond Step"];
+let chained = 0, closerFailures = 0, repeatFailures = 0;
+for (let t = 0; t < 120; t++) {
+  const strikes = STRIKES.filter(() => Math.random() < 0.8);
+  if (strikes.length < 2) continue;
+  const defenses = DEFENSES.filter(() => Math.random() < 0.75);
+  if (!defenses.length) continue;
+  let last = null;
+  for (let n = 0; n < 25; n++) {
+    const combo = generateCombo({ comboMode: "random", strikes, defenses, stance: "orthodox", difficulty: 1 + (t % 5), roundStrike: null }, { lastCombo: last });
+    chained++;
+    const strikeCount = combo.filter(x => STRIKES.includes(x)).length;
+    if (strikeCount >= 2) {
+      const hasGuard = defenses.some(d => GUARD.includes(d));
+      const hasMove = defenses.some(d => MOVE.includes(d));
+      const lastEl = combo[combo.length - 1], prevEl = combo[combo.length - 2];
+      if (hasMove && !MOVE.includes(lastEl)) closerFailures++;
+      else if (hasGuard && hasMove && !GUARD.includes(prevEl)) closerFailures++;
+      else if (hasGuard && !hasMove && !GUARD.includes(lastEl)) closerFailures++;
+      else if (!hasGuard && !hasMove && !defenses.includes(lastEl)) closerFailures++;
+    }
+    if (last && combo.join("|") === last) repeatFailures++;
+    last = combo.join("|");
+  }
+}
+// Workout programs must reference real elements and give every round strikes.
+let programFailures = 0;
+for (const p of PROGRAMS) {
+  if (!p.rounds || !p.rounds.length) programFailures++;
+  for (const r of (p.rounds || [])) {
+    if (!r.strikes || !r.strikes.length) programFailures++;
+    if ((r.strikes || []).some(x => !STRIKES.includes(x))) programFailures++;
+    if ((r.defenses || []).some(x => !DEFENSES.includes(x))) programFailures++;
+    if (!(r.roundSeconds > 0)) programFailures++;
+  }
+}
+const result = { tested, invalid, empty, unmapped, focusFailures, chained, closerFailures, repeatFailures, programFailures };
 console.log(JSON.stringify(result));
-if (invalid || empty || unmapped || focusFailures) process.exit(3);
+if (invalid || empty || unmapped || focusFailures || closerFailures || repeatFailures || programFailures) process.exit(3);
 `;
   const driverPath = join(tmp, "gen-test.cjs");
   writeFileSync(driverPath, driver);
