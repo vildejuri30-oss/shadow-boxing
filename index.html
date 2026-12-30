@@ -464,22 +464,25 @@ function generateCombo(config,state={}){
  const strikes=(config.strikes||[]).slice(),defs=(config.defenses||[]).slice();
  if(!strikes.length)throw Error('Выберите хотя бы один удар.');
  const focus=config.roundStrike&&strikes.includes(config.roundStrike)?config.roundStrike:null;
- const attackPool=focus?[focus]:strikes.filter(x=>x!=='Двойной джеб');
+ // The opener is the user's first selected strike (his set order); without a
+ // recorded selection order, a selected double jab opens, as the classic entry.
+ const opener=(config.selectionOrder||[]).find(x=>strikes.includes(x))||(strikes.includes('Двойной джеб')?'Двойной джеб':null);
+ const attackPool=focus?[focus]:strikes.filter(x=>x!==opener);
  const available=attackPool.length?attackPool:strikes.slice();
  const [min,max]=comboLength(config.difficulty||3);
  const target=min+Math.floor(Math.random()*(max-min+1));
  const combo=[];
  // A round can focus on one punch: repeat it deliberately throughout the round.
  if(focus){
-  // A selected double jab is the entry: it opens the combo even in a focus round.
-  if(strikes.includes('Двойной джеб'))combo.push('Двойной джеб');
+  // The user's opener opens the combo even in a focus round.
+  if(opener&&opener!==focus)combo.push(opener);
   const repeats=Math.max(2,Math.min(5,target));
   for(let i=0;i<repeats;i++)combo.push(focus);
  }else{
-  // Coach order: a selected double jab always opens the combo (it is the entry punch).
-  if(strikes.includes('Двойной джеб'))combo.push('Двойной джеб');
+  // The user's opener always opens the combo — his order, not the catalog's.
+  if(opener)combo.push(opener);
   while(combo.length<target){
-   let choices=available.filter(x=>x!=='Двойной джеб');
+   let choices=available.filter(x=>x!==opener);
    if(!choices.length)choices=strikes.slice();
    // Do not open with a body shot when other punches are available.
    if(combo.length===0&&choices.some(x=>!['По корпусу левый','По корпусу правый'].includes(x))){
