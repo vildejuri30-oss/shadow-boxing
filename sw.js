@@ -1,1 +1,48 @@
-Y29uc3QgQ0FDSEUgPSAic2hhZG93LWJveGluZy1zaGVsbC12NTEiOwovLyBTaGVsbCBmaWxlcyBhcmUgZml4ZWQuIFRoZSBhdWRpbyBmaWxlIGxpc3QgaXMgTk9UIGhhcmRjb2RlZCBoZXJlOgovLyBhdWRpby9tYW5pZmVzdC5qc29uIGlzIHRoZSBzaW5nbGUgc291cmNlIG9mIHRydXRoIGZvciBhdWRpbyBhc3NldHMuCi8vIEF0IGluc3RhbGwgdGltZSB0aGUgd29ya2VyIHJlYWRzIHRoZSBtYW5pZmVzdCBhbmQgY2FjaGVzIGV2ZXJ5IGZpbGUKLy8gbGlzdGVkIGluIGl0cyAiZmlsZXMiIG1hcCwgc28gYWRkaW5nIGEgY2xpcCBvbmx5IHJlcXVpcmVzIGFkZGluZyBpdAovLyB0byBhdWRpby9tYW5pZmVzdC5qc29uIChDSSBpbiBzY3JpcHRzL2NoZWNrLm1qcyB2ZXJpZmllcyBjb25zaXN0ZW5jeSkuCmNvbnN0IFNIRUxMID0gWyIuLyIsICIuL2luZGV4Lmh0bWwiLCAiLi9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsICIuL2ljb24uc3ZnIiwgIi4vYXVkaW8vbWFuaWZlc3QuanNvbiJdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoIm1lc3NhZ2UiLCBldmVudCA9PiB7IGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGV2ZW50ID0+IHsKICBldmVudC53YWl0VW50aWwoKGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGNhY2hlID0gYXdhaXQgY2FjaGVzLm9wZW4oQ0FDSEUpOwogICAgYXdhaXQgY2FjaGUuYWRkQWxsKFNIRUxMKTsKICAgIHRyeSB7CiAgICAgIGNvbnN0IHJlcyA9IGF3YWl0IGZldGNoKCIuL2F1ZGlvL21hbmlmZXN0Lmpzb24iLCB7IGNhY2hlOiAibm8tc3RvcmUiIH0pOwogICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgY29uc3QgbWFuaWZlc3QgPSBhd2FpdCByZXMuanNvbigpOwogICAgICAgIGNvbnN0IGF1ZGlvRmlsZXMgPSBPYmplY3Qua2V5cyhtYW5pZmVzdC5maWxlcyB8fCB7fSkubWFwKG5hbWUgPT4gIi4vYXVkaW8vIiArIG5hbWUpOwogICAgICAgIGF3YWl0IGNhY2hlLmFkZEFsbChhdWRpb0ZpbGVzKTsKICAgICAgfQogICAgfSBjYXRjaCAoZSkgeyAvKiBBdWRpbyB3aWxsIGJlIGNhY2hlZCBhdCBydW50aW1lIG9uIGZpcnN0IHN1Y2Nlc3NmdWwgcGxheS4gKi8gfQogICAgYXdhaXQgc2VsZi5za2lwV2FpdGluZygpOwogIH0pKCkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGV2ZW50ID0+IHsKICBldmVudC53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGtleXMgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoayA9PiBrICE9PSBDQUNIRSkubWFwKGsgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKS50aGVuKCgpID0+IHNlbGYuY2xpZW50cy5jbGFpbSgpKSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZXZlbnQgPT4gewogIGNvbnN0IHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiIHx8IG5ldyBVUkwocmVxLnVybCkub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwoKICAvLyBBbHdheXMgYXNrIHRoZSBuZXR3b3JrIGZvciBhcHAgbmF2aWdhdGlvbnMgZmlyc3Qgc28gaW5zdGFsbGVkIFBXQXMgZG8gbm90CiAgLy8ga2VlcCBzaG93aW5nIGFuIG9sZCBpbmRleC5odG1sIGFmdGVyIGEgc3VjY2Vzc2Z1bCBQYWdlcyBkZXBsb3ltZW50LgogIGlmIChyZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fCBuZXcgVVJMKHJlcS51cmwpLnBhdGhuYW1lLmVuZHNXaXRoKCIvaW5kZXguaHRtbCIpKSB7CiAgICBldmVudC5yZXNwb25kV2l0aChmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1zdG9yZSIgfSkudGhlbihyZXMgPT4gewogICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgY29uc3QgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGNhY2hlID0+IGNhY2hlLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSkpOwogICAgICB9CiAgICAgIHJldHVybiByZXM7CiAgICB9KS5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4vaW5kZXguaHRtbCIpLnRoZW4oaGl0ID0+IGhpdCB8fCBjYWNoZXMubWF0Y2goIi4vIikpKSk7CiAgICByZXR1cm47CiAgfQoKICBldmVudC5yZXNwb25kV2l0aChjYWNoZXMubWF0Y2gocmVxKS50aGVuKGhpdCA9PiBoaXQgfHwgZmV0Y2gocmVxKS50aGVuKHJlcyA9PiB7CiAgICBpZiAocmVzLm9rKSB7IGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oYyA9PiBjLnB1dChyZXEsIGNvcHkpKTsgfQogICAgcmV0dXJuIHJlczsKICB9KS5jYXRjaCgoKSA9PiBjYWNoZXMubWF0Y2goIi4vaW5kZXguaHRtbCIpKSkpOwp9KTsK
+const CACHE = "shadow-boxing-shell-v51";
+// Shell files are fixed. The audio file list is NOT hardcoded here:
+// audio/manifest.json is the single source of truth for audio assets.
+// At install time the worker reads the manifest and caches every file
+// listed in its "files" map, so adding a clip only requires adding it
+// to audio/manifest.json (CI in scripts/check.mjs verifies consistency).
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json"];
+self.addEventListener("message", event => { if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting(); });
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL);
+    try {
+      const res = await fetch("./audio/manifest.json", { cache: "no-store" });
+      if (res.ok) {
+        const manifest = await res.json();
+        const audioFiles = Object.keys(manifest.files || {}).map(name => "./audio/" + name);
+        await cache.addAll(audioFiles);
+      }
+    } catch (e) { /* Audio will be cached at runtime on first successful play. */ }
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+
+  // Always ask the network for app navigations first so installed PWAs do not
+  // keep showing an old index.html after a successful Pages deployment.
+  if (req.mode === "navigate" || new URL(req.url).pathname.endsWith("/index.html")) {
+    event.respondWith(fetch(req, { cache: "no-store" }).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(cache => cache.put("./index.html", copy));
+      }
+      return res;
+    }).catch(() => caches.match("./index.html").then(hit => hit || caches.match("./"))));
+    return;
+  }
+
+  event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  }).catch(() => caches.match("./index.html"))));
+});
