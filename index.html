@@ -105,7 +105,8 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
    <div class="field"><label for="moveGap">Пауза между ударами внутри связки</label><select id="moveGap"><option value="0">Без паузы</option><option value="120">0,12 сек</option><option value="200" selected>0,2 сек</option><option value="300">0,3 сек</option><option value="450">0,45 сек</option><option value="600">0,6 сек</option></select></div>
    <div class="field"><label for="difficulty">Сложность · длина связок</label><div class="range-wrap"><input id="difficulty" type="range" min="1" max="5" value="3"><span id="difficultyVal" class="range-value">3</span></div></div>
    <div class="field"><label for="stance">Стойка</label><select id="stance"><option value="orthodox" selected>Правша</option><option value="southpaw">Левша</option></select></div>
-  </div><div class="hint">Темп определяет паузу между комбинациями. Голос и звуковой сигнал включаются после нажатия «Начать».</div></div>
+   <div class="field"><label for="program">Программа тренировки</label><select id="program"><option value="free" selected>Свободная — мои настройки</option><option value="base">База и техника · 4 раунда</option><option value="defense">Защита и выход · 4 раунда</option><option value="full">Полная тренировка · 6 раундов</option></select></div>
+  </div><div class="hint">Темп определяет паузу между комбинациями. Голос и звуковой сигнал включаются после нажатия «Начать». Программа сама задаёт число раундов, длительность, элементы и темп каждого раунда — ручные параметры раундов при выбранной программе не действуют.</div></div>
   <div class="hint">Удары внутри связки озвучиваются подряд, без дополнительной паузы. Интервал между связками задаётся выше.</div>
   <button id="start" class="primary">НАЧАТЬ ТРЕНИРОВКУ</button>
   <div class="panel" id="soundCheckPanel">
@@ -192,6 +193,25 @@ body[data-theme="light"] .move.next{background:#fff1e9;border-color:#ed583b}
 const STRIKES=['Джеб','Двойной джеб','Кросс','Двойка','Хук слева','Хук справа','Апперкот','По корпусу левый','По корпусу правый'];
 const DEFENSES=['Уклон','Нырок','Шаг в сторону','Diamond Step','Блок'];
 const PRESETS={jab:[8,9,10,27,28,29],hooks:[11,12,15,28,29,30],body:[22,23,24,25,26],defense:[16,17,18,19,20],movement:[21]};
+const PROGRAMS=[
+ {id:'base',name:'База и техника',rounds:[
+  {theme:'Разминка',strikes:['Джеб'],defenses:['Шаг в сторону'],difficulty:1,comboInterval:4,roundSeconds:120},
+  {theme:'Джеб и кросс',strikes:['Джеб','Двойной джеб','Кросс'],defenses:['Шаг в сторону'],difficulty:2,comboInterval:3.5,roundSeconds:150},
+  {theme:'Хуки',strikes:['Джеб','Кросс','Хук слева','Хук справа'],defenses:['Уклон','Шаг в сторону'],difficulty:3,comboInterval:3,roundSeconds:150},
+  {theme:'Свободный микс',strikes:STRIKES.slice(),defenses:DEFENSES.slice(),difficulty:3,comboInterval:3,roundSeconds:180}]},
+ {id:'defense',name:'Защита и выход',rounds:[
+  {theme:'Уклоны',strikes:['Джеб','Кросс'],defenses:['Уклон'],difficulty:2,comboInterval:3.5,roundSeconds:150},
+  {theme:'Нырки и блок',strikes:['Джеб','Кросс','Хук слева'],defenses:['Нырок','Блок'],difficulty:3,comboInterval:3,roundSeconds:150},
+  {theme:'Выход после серии',strikes:['Джеб','Кросс','Хук слева'],defenses:['Шаг в сторону','Diamond Step'],difficulty:3,comboInterval:3,roundSeconds:150},
+  {theme:'Всё вместе',strikes:STRIKES.slice(),defenses:DEFENSES.slice(),difficulty:4,comboInterval:2.5,roundSeconds:180}]},
+ {id:'full',name:'Полная тренировка',rounds:[
+  {theme:'Разминка',strikes:['Джеб'],defenses:['Шаг в сторону'],difficulty:1,comboInterval:4,roundSeconds:120},
+  {theme:'Джеб',strikes:['Джеб','Двойной джеб'],defenses:['Шаг в сторону'],difficulty:2,comboInterval:3.5,roundSeconds:150},
+  {theme:'Двойка',strikes:['Джеб','Кросс','Двойной джеб'],defenses:['Уклон','Шаг в сторону'],difficulty:2,comboInterval:3,roundSeconds:180},
+  {theme:'Хуки',strikes:['Джеб','Кросс','Хук слева','Хук справа'],defenses:['Уклон','Шаг в сторону'],difficulty:3,comboInterval:3,roundSeconds:180},
+  {theme:'Корпус',strikes:['Джеб','Кросс','По корпусу левый','По корпусу правый','Хук слева'],defenses:['Уклон','Шаг в сторону'],difficulty:3,comboInterval:3,roundSeconds:180},
+  {theme:'Свободный бой',strikes:STRIKES.slice(),defenses:DEFENSES.slice(),difficulty:4,comboInterval:2.5,roundSeconds:180}]}
+];
 const $=id=>document.getElementById(id);
 let cfg={}, engine=null, timerId=null, comboTimerId=null, wakeLock=null, audioCtx=null;
 let session={round:1,phase:'work',remaining:180,paused:false,punches:0,combos:0,completed:0,startedAt:0,elapsedBefore:0,lastCombo:null};
@@ -211,9 +231,9 @@ function renderChips(){
  });
 }
 function applyPreset(key){document.querySelectorAll(".library-combo").forEach(el=>{el.checked=PRESETS[key].includes(+el.value);});$("comboMode").value="library";updateLibraryCount();saveAll();document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on",b.dataset.preset===key));showScreen("combosLibrary");document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="combosLibrary"));}
-function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,comboInterval:+$('comboInterval').value,moveGapMs:+$('moveGap').value,difficulty:+$('difficulty').value,stance:$('stance').value};}
+function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,comboInterval:+$('comboInterval').value,moveGapMs:+$('moveGap').value,difficulty:+$('difficulty').value,stance:$('stance').value,program:$('program')?$('program').value:'free'};}
 function save(){saveAll();}
-function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(n==='По корпусу левый'&&(x.strikes||[]).includes('По корпусу'))||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length).map(v=>({...v,parts:v.parts.map(p=>p==='По корпусу'?'По корпусу левый':p)})):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','comboInterval','moveGapMs','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',comboInterval:'comboInterval',moveGapMs:'moveGap',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});if(x.comboInterval==null&&x.pace)$('comboInterval').value=x.pace==='fast'?'2':'3';}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(n==='По корпусу левый'&&(x.strikes||[]).includes('По корпусу'))||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;if(x.program&&$('program'))$('program').value=x.program;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length).map(v=>({...v,parts:v.parts.map(p=>p==='По корпусу'?'По корпусу левый':p)})):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','comboInterval','moveGapMs','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',comboInterval:'comboInterval',moveGapMs:'moveGap',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});if(x.comboInterval==null&&x.pace)$('comboInterval').value=x.pace==='fast'?'2':'3';}catch(e){}}
 function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
 function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length+STRIKES.filter(x=>selected.has(x)).length+DEFENSES.filter(x=>selected.has(x)).length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;renderSelectedRotation();}
 function filterComboCatalog(){const q=($('comboSearch')?.value||'').trim().toLocaleLowerCase('ru');const cards=[...document.querySelectorAll('#combosLibrary .combo-card')];cards.forEach(card=>{const hay=(card.innerText||'').toLocaleLowerCase('ru');card.classList.toggle('hidden',!!q&&!hay.includes(q));});document.querySelectorAll('#combosLibrary .level-title').forEach(title=>{let node=title.nextElementSibling,hasVisible=false;while(node&&!node.classList.contains('level-title')){if(node.classList.contains('combo-card')&&!node.classList.contains('hidden'))hasVisible=true;node=node.nextElementSibling;}title.classList.toggle('hidden',!!q&&!hasVisible);});}
@@ -468,17 +488,34 @@ function generateCombo(config,state={}){
    combo.push(rand(choices));
   }
  }
- // Defense is an optional movement cue, not a replacement for a punch.
+ // Coach rule: every combination ends with defense, then an exit step.
+ // Guard moves (slip/roll/block) and movement (steps) are separate closers:
+ // defense first, movement last, each whenever it is selected.
  const defensePool=defs.filter(x=>DEFENSES.includes(x));
- if(defensePool.length&&combo.length>=2&&Math.random()<0.35)combo.push(rand(defensePool));
+ const guardPool=defs.filter(x=>['Уклон','Нырок','Блок'].includes(x));
+ const movePool=defs.filter(x=>['Шаг в сторону','Diamond Step'].includes(x));
+ if(combo.length>=2){
+  if(guardPool.length)combo.push(rand(guardPool));
+  if(movePool.length)combo.push(rand(movePool));
+  if(!guardPool.length&&!movePool.length&&defensePool.length)combo.push(rand(defensePool));
+ }
  // If only defensive actions were selected, require at least one attack by configuration.
  if(!combo.length)combo.push(strikes[0]);
  // Avoid exact duplicate combo back-to-back when alternatives exist.
  if(state.lastCombo&&combo.join('|')===state.lastCombo){
   if(focus&&combo.length>1)combo.push(focus);
-  else if(defensePool.length)combo.push(rand(defensePool));
-  else if(available.length>1)combo[combo.length-1]=rand(available.filter(x=>x!==combo[combo.length-1]));
-  else if(available.length===1)combo.push(available[0]);
+  else{
+   let si=-1;for(let i=combo.length-1;i>=0;i--){if(STRIKES.includes(combo[i])){si=i;break;}}
+   const altStrike=si>=0?available.filter(x=>x!==combo[si]&&!(combo[si-1]===x&&combo[si-2]===x)):[];
+   if(si>=0&&altStrike.length)combo[si]=rand(altStrike);
+   else{
+    const lastEl=combo[combo.length-1];
+    const moveCat=['Шаг в сторону','Diamond Step'].includes(lastEl);
+    const sameCat=defensePool.filter(x=>x!==lastEl&&(['Шаг в сторону','Diamond Step'].includes(x)===moveCat));
+    if(sameCat.length)combo[combo.length-1]=rand(sameCat);
+    else if(available.length===1)combo.push(available[0]);
+   }
+  }
  }
  return combo;
 }
@@ -625,17 +662,17 @@ function renderCombo(combo){
 }
 function updateStats(){$('punchCount').textContent=session.punches;$('comboCount').textContent=session.combos;}
 function progress(){ $('progress').innerHTML='';for(let i=1;i<=cfg.rounds;i++){const s=document.createElement('span');if(i<=session.completed)s.className='done';$('progress').appendChild(s);} }
-function showRound(){session.phase='work';session.remaining=cfg.roundSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;cfg.roundStrike=cfg.comboMode==='library'?null:rand(cfg.strikes.filter(x=>x!=='Двойной джеб').length?cfg.strikes.filter(x=>x!=='Двойной джеб'):cfg.strikes);$('roundLabel').textContent=`Раунд ${session.round} из ${cfg.rounds}`;$('phase').textContent=cfg.roundStrike?'РАБОТА · '+boxingCode(cfg.roundStrike,cfg.stance):'РАБОТА';progress();makeNext();renderCombo(engine.current);$('timer').textContent=fmt(session.remaining);gong(()=>{if(session.phase==='work'&&!session.paused)speakCurrentCombo(scheduleNextCombo);});}
+function showRound(){if(cfg.programRounds){const pr=cfg.programRounds[session.round-1];if(pr){cfg.strikes=pr.strikes.slice();cfg.defenses=pr.defenses.slice();cfg.difficulty=pr.difficulty;cfg.comboInterval=pr.comboInterval;cfg.roundSeconds=pr.roundSeconds;cfg.roundTheme=pr.theme;}}session.phase='work';session.remaining=cfg.roundSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;cfg.roundStrike=cfg.comboMode==='library'?null:rand(cfg.strikes.filter(x=>x!=='Двойной джеб').length?cfg.strikes.filter(x=>x!=='Двойной джеб'):cfg.strikes);$('roundLabel').textContent=`Раунд ${session.round} из ${cfg.rounds}${cfg.roundTheme?' · '+cfg.roundTheme:''}`;$('phase').textContent=cfg.roundStrike?'РАБОТА · '+boxingCode(cfg.roundStrike,cfg.stance):'РАБОТА';progress();makeNext();renderCombo(engine.current);$('timer').textContent=fmt(session.remaining);gong(()=>{if(session.phase==='work'&&!session.paused)speakCurrentCombo(scheduleNextCombo);});}
 function creditCurrent(){if(!engine.credited){session.punches+=countPunches(engine.current);session.combos++;engine.credited=true;updateStats();}}
 function scheduleNextCombo(){clearTimeout(comboTimerId);if(session.phase==='work'&&!session.paused)comboTimerId=setTimeout(nextCombo,paceSeconds()*1000);}
 function nextCombo(){if(session.phase!=='work'||session.paused)return;creditCurrent();makeNext();engine.credited=false;renderCombo(engine.current);speakCurrentCombo(scheduleNextCombo);}
 function workTick(){if(session.paused||session.phase!=='work')return;session.remaining=Math.max(0,Math.ceil((session.phaseEndsAt-Date.now())/1000));$('timer').textContent=fmt(session.remaining);if(session.remaining<=0){creditCurrent();session.completed++;clearTimeout(comboTimerId);comboTimerId=null;stopAudioQueue();if(session.round>=cfg.rounds){finish();return;}beginRest();return;}}
 function paceSeconds(){return Number(cfg.comboInterval)||1;}
-function beginRest(){clearInterval(timerId);clearTimeout(comboTimerId);comboTimerId=null;session.phase='rest';session.remaining=cfg.restSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;$('restLabel').textContent='Следующий: раунд '+(session.round+1);$('restTimer').textContent=fmt(session.remaining);showScreen('rest');cue('restStart');timerId=setInterval(restTick,250);}
+function beginRest(){clearInterval(timerId);clearTimeout(comboTimerId);comboTimerId=null;session.phase='rest';session.remaining=cfg.restSeconds;session.phaseEndsAt=Date.now()+session.remaining*1000;const nextPr=cfg.programRounds?cfg.programRounds[session.round]:null;$('restLabel').textContent='Следующий: раунд '+(session.round+1)+(nextPr?' · '+nextPr.theme:'');$('restTimer').textContent=fmt(session.remaining);showScreen('rest');cue('restStart');timerId=setInterval(restTick,250);}
 function restTick(){if(session.paused||session.phase!=='rest')return;const previous=session.remaining;session.remaining=Math.max(0,Math.ceil((session.phaseEndsAt-Date.now())/1000));$('restTimer').textContent=fmt(session.remaining);if(previous>10&&session.remaining<=10)cue('restWarning');if(previous>session.remaining&&session.remaining<=5&&session.remaining>0)cue('countdown',session.remaining);if(session.remaining<=0){clearInterval(timerId);timerId=null;session.round++;showScreen('training');showRound();timerId=setInterval(workTick,250);}}
 async function requestWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function releaseWake(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
-function start(){stopAudioQueue();libraryDeck=[];libraryPoolSignature='';cfg=readConfig();if(cfg.comboMode==='library'&&!cfg.selectedCombos.length&&!cfg.selectedCustomCombos.length&&!cfg.strikes.length&&!cfg.defenses.length){$('setupError').textContent='Откройте вкладку «Комбинации» и выберите хотя бы один удар, защитное действие или связку.';return;}if(cfg.comboMode!=='library'&&!cfg.strikes.length){$('setupError').textContent='Выберите хотя бы один удар перед началом.';return;}clearInterval(timerId);clearTimeout(comboTimerId);save();$('setupError').textContent='';session={round:1,phase:'work',remaining:cfg.roundSeconds,phaseEndsAt:0,paused:false,punches:0,combos:0,completed:0,startedAt:Date.now(),runStartedAt:Date.now(),activeElapsedMs:0,elapsedBefore:0,lastCombo:null,finished:false};engine={current:[],next:[]};if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();requestWake();showScreen('training');showRound();engine.credited=false;updateStats();timerId=setInterval(workTick,250);}
+function start(){stopAudioQueue();libraryDeck=[];libraryPoolSignature='';cfg=readConfig();const prog=PROGRAMS.find(p=>p.id===cfg.program);if(prog){cfg.programRounds=prog.rounds;cfg.rounds=prog.rounds.length;cfg.comboMode='random';}if(cfg.comboMode==='library'&&!cfg.selectedCombos.length&&!cfg.selectedCustomCombos.length&&!cfg.strikes.length&&!cfg.defenses.length){$('setupError').textContent='Откройте вкладку «Комбинации» и выберите хотя бы один удар, защитное действие или связку.';return;}if(!prog&&cfg.comboMode!=='library'&&!cfg.strikes.length){$('setupError').textContent='Выберите хотя бы один удар перед началом.';return;}clearInterval(timerId);clearTimeout(comboTimerId);save();$('setupError').textContent='';session={round:1,phase:'work',remaining:cfg.roundSeconds,phaseEndsAt:0,paused:false,punches:0,combos:0,completed:0,startedAt:Date.now(),runStartedAt:Date.now(),activeElapsedMs:0,elapsedBefore:0,lastCombo:null,finished:false};engine={current:[],next:[]};if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();requestWake();showScreen('training');showRound();engine.credited=false;updateStats();timerId=setInterval(workTick,250);}
 function finish(){if(session.finished)return;session.finished=true;clearInterval(timerId);clearTimeout(comboTimerId);timerId=null;comboTimerId=null;stopAudioQueue();session.elapsedBefore=Math.floor(((session.activeElapsedMs||0)+(session.paused?0:Date.now()-(session.runStartedAt||Date.now())))/1000);saveHistory();releaseWake();$('doneRounds').textContent=session.completed+'/'+cfg.rounds;$('totalPunches').textContent=session.punches;$('totalCombos').textContent=session.combos;$('duration').textContent=fmt(session.elapsedBefore);showScreen('result');cue('finish');}
 function stop(){if(!session.startedAt)return;finish();}
 function togglePause(){session.paused=!session.paused;$('pause').textContent=session.paused?'ПРОДОЛЖИТЬ':'ПАУЗА';if(session.paused){session.remaining=Math.max(0,Math.ceil((session.phaseEndsAt-Date.now())/1000));session.activeElapsedMs=(session.activeElapsedMs||0)+Math.max(0,Date.now()-(session.runStartedAt||Date.now()));clearInterval(timerId);clearTimeout(comboTimerId);pauseAudioQueue();}else{session.runStartedAt=Date.now();session.phaseEndsAt=Date.now()+session.remaining*1000;resumeAudioQueue();if(session.phase==='work'){timerId=setInterval(workTick,250);if(!audioBusy)scheduleNextCombo();}else{timerId=setInterval(restTick,250);}}}
