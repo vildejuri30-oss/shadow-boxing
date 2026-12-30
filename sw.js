@@ -1,4 +1,4 @@
-const CACHE = "shadow-boxing-shell-v57";
+const CACHE = "shadow-boxing-shell-v58";
 // Shell files are fixed. The audio file list is NOT hardcoded here:
 // audio/manifest.json is the single source of truth for audio assets.
 // At install time the worker reads the manifest and caches every file
