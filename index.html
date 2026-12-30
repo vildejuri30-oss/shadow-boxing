@@ -231,9 +231,9 @@ function renderChips(){
  });
 }
 function applyPreset(key){document.querySelectorAll(".library-combo").forEach(el=>{el.checked=PRESETS[key].includes(+el.value);});$("comboMode").value="library";updateLibraryCount();saveAll();document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on",b.dataset.preset===key));showScreen("combosLibrary");document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="combosLibrary"));}
-function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,comboInterval:+$('comboInterval').value,moveGapMs:+$('moveGap').value,difficulty:+$('difficulty').value,stance:$('stance').value,program:$('program')?$('program').value:'free'};}
+function readConfig(){return {comboMode:$('comboMode').value,selectedCombos:[...document.querySelectorAll('.library-combo:checked')].map(x=>+x.value),selectedCustomCombos:[...document.querySelectorAll('.custom-combo-check:checked')].map(x=>x.value),strikes:STRIKES.filter(x=>selected.has(x)),defenses:DEFENSES.filter(x=>selected.has(x)),selectionOrder:[...selected],rounds:+$('rounds').value,roundSeconds:+$('roundLen').value,restSeconds:+$('restLen').value,comboInterval:+$('comboInterval').value,moveGapMs:+$('moveGap').value,difficulty:+$('difficulty').value,stance:$('stance').value,program:$('program')?$('program').value:'free'};}
 function save(){saveAll();}
-function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(n==='По корпусу левый'&&(x.strikes||[]).includes('По корпусу'))||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;if(x.program&&$('program'))$('program').value=x.program;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length).map(v=>({...v,parts:v.parts.map(p=>p==='По корпусу'?'По корпусу левый':p)})):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','comboInterval','moveGapMs','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',comboInterval:'comboInterval',moveGapMs:'moveGap',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});if(x.comboInterval==null&&x.pace)$('comboInterval').value=x.pace==='fast'?'2':'3';}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem('shadowBoxingSettings')||'null');if(!x)return;(Array.isArray(x.selectionOrder)?x.selectionOrder:[]).forEach(n=>{if([...STRIKES,...DEFENSES].includes(n))selected.add(n);});[...STRIKES,...DEFENSES].forEach(n=>{if((x.strikes||[]).includes(n)||(n==='По корпусу левый'&&(x.strikes||[]).includes('По корпусу'))||(x.defenses||[]).includes(n))selected.add(n);});if(x.comboMode)$('comboMode').value=x.comboMode;if(x.program&&$('program'))$('program').value=x.program;document.querySelectorAll('.library-combo').forEach(el=>{el.checked=(x.selectedCombos||[]).includes(+el.value);});customCombos=Array.isArray(x.customCombos)?x.customCombos.filter(v=>v&&Array.isArray(v.parts)&&v.parts.length).map(v=>({...v,parts:v.parts.map(p=>p==='По корпусу'?'По корпусу левый':p)})):[];savedCustomSelection=Array.isArray(x.selectedCustomCombos)?x.selectedCustomCombos:[];renderCustomCombos();updateLibraryCount();['rounds','roundSeconds','restSeconds','comboInterval','moveGapMs','difficulty','stance'].forEach(k=>{const el=$(({rounds:'rounds',roundSeconds:'roundLen',restSeconds:'restLen',comboInterval:'comboInterval',moveGapMs:'moveGap',difficulty:'difficulty',stance:'stance'})[k]);if(x[k]!=null)el.value=x[k];});if(x.comboInterval==null&&x.pace)$('comboInterval').value=x.pace==='fast'?'2':'3';}catch(e){}}
 function updateChips(){document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.name)));$('difficultyVal').textContent=$('difficulty').value;}
 function updateLibraryCount(){const n=document.querySelectorAll('.library-combo:checked').length+document.querySelectorAll('.custom-combo-check:checked').length+STRIKES.filter(x=>selected.has(x)).length+DEFENSES.filter(x=>selected.has(x)).length;const el=$('libraryCount');if(el)el.textContent='Выбрано комбинаций: '+n;renderSelectedRotation();}
 function filterComboCatalog(){const q=($('comboSearch')?.value||'').trim().toLocaleLowerCase('ru');const cards=[...document.querySelectorAll('#combosLibrary .combo-card')];cards.forEach(card=>{const hay=(card.innerText||'').toLocaleLowerCase('ru');card.classList.toggle('hidden',!!q&&!hay.includes(q));});document.querySelectorAll('#combosLibrary .level-title').forEach(title=>{let node=title.nextElementSibling,hasVisible=false;while(node&&!node.classList.contains('level-title')){if(node.classList.contains('combo-card')&&!node.classList.contains('hidden'))hasVisible=true;node=node.nextElementSibling;}title.classList.toggle('hidden',!!q&&!hasVisible);});}
@@ -251,23 +251,16 @@ function renderSelectedRotation(){
  if(count)count.textContent=total+' элем'+(total===1?'ент':total<5?'ента':'ентов');
  root.innerHTML='';
  if(!total){const empty=document.createElement('div');empty.className='rotation-empty';empty.textContent='Пока ничего не выбрано. Отметь удары выше или комбинации в каталоге ниже.';root.appendChild(empty);renderRotationEditor();return;}
- selectedDefenses.forEach(defense=>{
+ // The rotation list follows the user's own order: elements appear in the
+ // exact order they were selected, not in canonical catalog order.
+ [...selected].forEach(element=>{
   const item=document.createElement('div');item.className='rotation-item';
   const main=document.createElement('div');main.className='rotation-main';
-  const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(defense,$('stance').value);
-  const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(defense,$('stance').value)+' · защита / передвижение';
+  const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(element,$('stance').value);
+  const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(element,$('stance').value)+(DEFENSES.includes(element)?' · защита / передвижение':' · отдельный удар');
   const actions=document.createElement('div');actions.className='rotation-actions';
   const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.setAttribute('aria-label','Убрать '+name.textContent);
-  remove.addEventListener('click',()=>{selected.delete(defense);updateChips();renderSelectedRotation();saveAll();});
-  actions.append(remove);main.append(name,code);item.append(main,actions);root.appendChild(item);
- });
- selectedStrikes.forEach(strike=>{
-  const item=document.createElement('div');item.className='rotation-item';
-  const main=document.createElement('div');main.className='rotation-main';
-  const name=document.createElement('div');name.className='rotation-name';name.textContent=displayName(strike,$('stance').value);
-  const code=document.createElement('div');code.className='rotation-code';code.textContent=boxingCode(strike,$('stance').value)+' · отдельный удар';
-  const actions=document.createElement('div');actions.className='rotation-actions';
-  const remove=document.createElement('button');remove.type='button';remove.textContent='УБРАТЬ';remove.addEventListener('click',()=>{selected.delete(strike);updateChips();renderSelectedRotation();saveAll();});
+  remove.addEventListener('click',()=>{selected.delete(element);updateChips();renderSelectedRotation();saveAll();});
   actions.append(remove);main.append(name,code);item.append(main,actions);root.appendChild(item);
  });
  chosen.forEach(check=>{
@@ -443,15 +436,16 @@ function canonicalAction(name){return name==='По корпусу'?'По кор�
 function displayName(name,stance){name=canonicalAction(name);if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';if(name==='Двойка')return 'Двойка (One-two)';if(name==='Двойной джеб-кросс')return 'Double jab-cross';return name;}
 function generateCombo(config,state={}){
  if(config.comboMode==='library'){
-  // Rotation order is the order the user set, as shown in "Твоя ротация":
-  // defenses, strikes, library combos, custom combos. No shuffle — the deck
-  // walks the pool in this order and cycles back to the start.
-  const pool=(config.defenses||[]).map(defense=>[defense])
-   .concat((config.strikes||[]).map(strike=>[strike]))
+  // Rotation order is the user's own order, as shown in "Твоя ротация":
+  // single elements in the exact order they were selected, then library
+  // combos, then custom combos. No shuffle — the deck walks the pool in
+  // this order and cycles back to the start.
+  const singles=(config.selectionOrder&&config.selectionOrder.length?config.selectionOrder:[...(config.defenses||[]),...(config.strikes||[])]).map(x=>[x]);
+  const pool=singles
    .concat((config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean))
    .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));
   if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');
-  const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[],strikes:config.strikes||[],defenses:config.defenses||[]});
+  const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[],strikes:config.strikes||[],defenses:config.defenses||[],order:config.selectionOrder||[]});
   if(signature!==libraryPoolSignature||!libraryDeck.length){
    libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);
   }
