@@ -443,19 +443,23 @@ function canonicalAction(name){return name==='По корпусу'?'По кор�
 function displayName(name,stance){name=canonicalAction(name);if(name==='Хук слева')return stance==='southpaw'?'Хук справа':'Левый хук';if(name==='Хук справа')return stance==='southpaw'?'Хук слева':'Правый хук';if(name==='Двойка')return 'Двойка (One-two)';if(name==='Двойной джеб-кросс')return 'Double jab-cross';return name;}
 function generateCombo(config,state={}){
  if(config.comboMode==='library'){
-  const pool=(config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean)
-   .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts))
+  // Rotation order is the order the user set, as shown in "Твоя ротация":
+  // defenses, strikes, library combos, custom combos. No shuffle — the deck
+  // walks the pool in this order and cycles back to the start.
+  const pool=(config.defenses||[]).map(defense=>[defense])
    .concat((config.strikes||[]).map(strike=>[strike]))
-   .concat((config.defenses||[]).map(defense=>[defense]));
+   .concat((config.selectedCombos||[]).map(i=>COMBO_LIBRARY[i]).filter(Boolean))
+   .concat((config.selectedCustomCombos||[]).map(id=>customCombos.find(x=>x.id===id)).filter(Boolean).map(x=>x.parts));
   if(!pool.length)throw Error('Отметьте хотя бы одну комбинацию в библиотеке.');
   const signature=JSON.stringify({built:config.selectedCombos||[],custom:config.selectedCustomCombos||[],strikes:config.strikes||[],defenses:config.defenses||[]});
   if(signature!==libraryPoolSignature||!libraryDeck.length){
    libraryPoolSignature=signature;libraryDeck=pool.map((_,i)=>i);
-   for(let i=libraryDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[libraryDeck[i],libraryDeck[j]]=[libraryDeck[j],libraryDeck[i]];}
-   if(libraryDeck.length>1&&pool[libraryDeck[libraryDeck.length-1]].join('|')===state.lastCombo)
-    [libraryDeck[0],libraryDeck[libraryDeck.length-1]]=[libraryDeck[libraryDeck.length-1],libraryDeck[0]];
   }
-  return pool[libraryDeck.pop()].slice();
+  let idx=libraryDeck.shift();
+  if(pool.length>1&&state.lastCombo&&pool[idx].join('|')===state.lastCombo){
+   libraryDeck.push(idx);idx=libraryDeck.shift();
+  }
+  return pool[idx].slice();
  }
  const strikes=(config.strikes||[]).slice(),defs=(config.defenses||[]).slice();
  if(!strikes.length)throw Error('Выберите хотя бы один удар.');
