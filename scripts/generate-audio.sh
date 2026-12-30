@@ -22,6 +22,8 @@ commands = {
     "rear-hook": "Rear hook",
     "uppercut": "Uppercut",
     "body-shot": "Body shot",
+    "left-body-shot": "Left body shot",
+    "right-body-shot": "Right body shot",
     "slip": "Slip",
     "duck": "Duck",
     "side-step": "Side step",
@@ -37,7 +39,7 @@ try:
 except Exception:
     pass
 PY
-for file in jab double-jab one-two double-jab-cross cross lead-hook rear-hook uppercut body-shot slip duck side-step diamond-step block; do
+for file in jab double-jab one-two double-jab-cross cross lead-hook rear-hook uppercut body-shot left-body-shot right-body-shot slip duck side-step diamond-step block; do
   ffmpeg -y -loglevel error -i "/tmp/$file.wav" -af "highpass=f=85,lowpass=f=10000,loudnorm=I=-16:TP=-1.5:LRA=7" -codec:a libmp3lame -b:a 112k "audio/$file.mp3"
 done
 python3 - <<'PY'

@@ -593,7 +593,7 @@ function cue(type,number){
  if(type==='finish'){[523,659,784,1047].forEach((f,i)=>bell(f,i===3?.55:.25,i*.2,.14));}
 }
 function playTone(freqs,duration,gap){freqs.forEach((f,i)=>tone(f,duration,i*(duration+gap)));}
-const AUDIO_FILES={'Джеб':'jab.mp3','Двойной джеб':'double-jab.mp3','Двойка':'one-two.mp3','Двойной джеб-кросс':'double-jab-cross.mp3','Кросс':'cross.mp3','Хук слева':'lead-hook.mp3','Хук справа':'rear-hook.mp3','Апперкот':'uppercut.mp3','По корпусу левый':'body-shot.mp3','По корпусу правый':'body-shot.mp3','Уклон':'slip.mp3','Нырок':'duck.mp3','Шаг в сторону':'side-step.mp3','Diamond Step':'diamond-step.mp3','Блок':'block.mp3'};
+const AUDIO_FILES={'Джеб':'jab.mp3','Двойной джеб':'double-jab.mp3','Двойка':'one-two.mp3','Двойной джеб-кросс':'double-jab-cross.mp3','Кросс':'cross.mp3','Хук слева':'lead-hook.mp3','Хук справа':'rear-hook.mp3','Апперкот':'uppercut.mp3','По корпусу левый':'left-body-shot.mp3','По корпусу правый':'right-body-shot.mp3','Уклон':'slip.mp3','Нырок':'duck.mp3','Шаг в сторону':'side-step.mp3','Diamond Step':'diamond-step.mp3','Блок':'block.mp3'};
 const AUDIO_LABELS={'Джеб':'Jab','Двойной джеб':'Double Jab','Двойка':'One-two','Двойной джеб-кросс':'Double jab-cross','Кросс':'Cross','Хук слева':'Lead Hook','Хук справа':'Rear Hook','Апперкот':'Uppercut','По корпусу левый':'Left Body Shot','По корпусу правый':'Right Body Shot','Уклон':'Slip','Нырок':'Duck','Шаг в сторону':'Side Step','Diamond Step':'Diamond Step','Блок':'Block'};
 let audioQueue=[],audioBusy=false,activeAudio=null,audioQueueTimer=null,audioGapTimer=null,audioGapResume=null,audioGapDue=0,audioPaused=false,audioRunId=0;const voiceAudio=new Audio();voiceAudio.preload='auto';
 function audioGap(){return Number(cfg.moveGapMs)||0;}
