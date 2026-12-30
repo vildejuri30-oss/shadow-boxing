@@ -126,6 +126,12 @@ let rotationFailures = 0;
     last = combo.join("|");
   }
 }
+// Random mode opener: the first strike in the user's selection order opens
+// every generated combo (e.g. Uppercut selected first -> combos open with it).
+for (let t = 0; t < 60; t++) {
+  const combo = generateCombo({ comboMode: "random", strikes: ["Апперкот", "Кросс", "Двойной джеб"], defenses: [], stance: "orthodox", difficulty: 3, roundStrike: null, selectionOrder: ["Апперкот", "Кросс", "Двойной джеб"] });
+  if (combo[0] !== "Апперкот") openerFailures++;
+}
 // Workout flow: the previewed "next" combo must become the next played one.
 // Simulates makeNext() over the user's rotation [Кросс, Двойной джеб, Апперкот]:
 // played order must equal the set order, cycling, with no skipped elements.
