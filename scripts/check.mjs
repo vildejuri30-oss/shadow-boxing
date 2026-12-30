@@ -105,6 +105,18 @@ let rotationFailures = 0;
     last = combo.join("|");
   }
 }
+// Selection order: when the user picks elements in his own order
+// (e.g. Uppercut, then Cross), the rotation must follow that order exactly.
+{
+  const cfgS = { comboMode: "library", selectedCombos: [0], selectedCustomCombos: [], strikes: ["Кросс", "Джеб", "Апперкот"], defenses: [], selectionOrder: ["Апперкот", "Кросс", "Джеб"] };
+  const expect = [["Апперкот"], ["Кросс"], ["Джеб"], COMBO_LIBRARY[0], ["Апперкот"]];
+  let last = null;
+  for (const exp of expect) {
+    const combo = generateCombo(cfgS, { lastCombo: last });
+    if (combo.join("|") !== exp.join("|")) rotationFailures++;
+    last = combo.join("|");
+  }
+}
 // Closing rule (coach standard): with defenses selected, every generated
 // combo ends with a guard move, then an exit step; chained generation in a
 // live session must not repeat the previous combo when alternatives exist.
